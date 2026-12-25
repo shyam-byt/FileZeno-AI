@@ -418,32 +418,46 @@ function Documents({
                 />
               </div>
             ) : (
-              <PdfDocument
-                file={pdfUrl}
-                onLoadSuccess={({ numPages }) => setNumPages(numPages)}
-                onLoadError={(error) => {
-                  console.error("PDF loading error:", error);
-                }}
-                loading={
-                  <div className="loading-state">Loading PDF...</div>
-                }
-                error={
-                  <div className="error-message">
-                    Unable to load PDF.
-                  </div>
-                }
-                className="pdf-document"
-              >
-                {Array.from({ length: numPages }, (_, index) => (
-                 <Page
-                 key={`page_${index + 1}`}
-                   pageNumber={index + 1}
-                   width={pdfPageWidth * (zoom / 100)}
-                     renderTextLayer={false}
-                       renderAnnotationLayer={false}
-                       />
-                ))}
-              </PdfDocument>
+         <PdfDocument
+  file={pdfUrl}
+  onLoadSuccess={({ numPages }) => {
+    console.log("PDF loaded successfully. Total pages:", numPages);
+    console.log("Setting numPages:", numPages);
+    setNumPages(numPages);
+  }}
+  onLoadError={(error) => {
+    console.error("PDF loading error:", error);
+    console.error("Error name:", error.name);
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+  }}
+  loading={
+    <div className="loading-state">Loading PDF...</div>
+  }
+  error={
+    <div className="error-message">
+      Unable to load PDF.
+    </div>
+  }
+  className="pdf-document"
+>
+  {Array.from({ length: numPages }, (_, index) => (
+    <Page
+      key={`page_${index + 1}`}
+      pageNumber={index + 1}
+      width={pdfPageWidth}
+      scale={zoom / 100}
+      renderTextLayer={false}
+      renderAnnotationLayer={false}
+      onRenderSuccess={() => {
+        console.log(`Page ${index + 1} rendered successfully`);
+      }}
+      onRenderError={(error) => {
+        console.error(`Page ${index + 1} render failed:`, error);
+      }}
+    />
+  ))}
+</PdfDocument>
             )}
           </div>
         </section>
@@ -470,7 +484,9 @@ function Documents({
           ) : isImageFile(selectedDocument) ? (
             <div className="empty-state preview-empty">
               <div className="empty-icon">IMG</div>
-              <span>Image preview is available using the View Image button.</span>
+              <span>
+                Image preview is available using the View Image button.
+              </span>
             </div>
           ) : previewLoading ? (
             <div className="loading-state">
