@@ -134,7 +134,7 @@ useEffect(() => {
 useEffect(() => {
   const container = pdfContainerRef.current;
   if (!container) return;
-  
+
     const updateWidth = () => {
       setPdfPageWidth(Math.max(200, container.clientWidth - 20));
     };
@@ -440,6 +440,16 @@ useEffect(() => {
   onLoadSuccess={({ numPages }) => {
     console.log("PDF loaded successfully. Total pages:", numPages);
     console.log("Setting numPages:", numPages);
+    setNumPages(numPages);
+
+setTimeout(() => {
+  console.log("PDF STATE CHECK:", {
+    numPages,
+    pdfUrl,
+    documentMounted: !!pdfContainerRef.current,
+  });
+}, 500);
+
     setNumPages(numPages);
   }}
   onLoadError={(error) => {
