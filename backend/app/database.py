@@ -14,7 +14,8 @@ BASE_DIR = os.path.dirname(
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 # Database URL
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv("DATABASE_URL") 
+print("DATABASE HOST:", DATABASE_URL.split("@")[-1].split("/")[0])
 
 # Create database engine
 engine = create_engine(
