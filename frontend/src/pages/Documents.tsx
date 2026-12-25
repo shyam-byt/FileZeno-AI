@@ -110,8 +110,7 @@ function Documents({
   const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   const isCurrentImage = pdfFilename ? isImageFile(pdfFilename) : false;
-
-  useEffect(() => {
+useEffect(() => {
   console.log("Rendering PDF viewer:", {
     pdfUrl,
     numPages,
@@ -119,15 +118,23 @@ function Documents({
   });
 }, [pdfUrl, numPages, isCurrentImage]);
 
-  useEffect(() => {
-    setZoom(100);
-    setNumPages(0);
-  }, [pdfUrl]);
+useEffect(() => {
+  console.log("DOCUMENTS COMPONENT RENDER:", {
+    numPages,
+    pdfUrl,
+    pdfPageWidth,
+  });
+}, [numPages, pdfUrl, pdfPageWidth]);
 
-  useEffect(() => {
-    const container = pdfContainerRef.current;
-    if (!container) return;
+useEffect(() => {
+  setZoom(100);
+  setNumPages(0);
+}, [pdfUrl]);
 
+useEffect(() => {
+  const container = pdfContainerRef.current;
+  if (!container) return;
+  
     const updateWidth = () => {
       setPdfPageWidth(Math.max(200, container.clientWidth - 20));
     };
