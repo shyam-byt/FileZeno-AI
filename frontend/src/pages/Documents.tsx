@@ -435,14 +435,13 @@ function Documents({
                 className="pdf-document"
               >
                 {Array.from({ length: numPages }, (_, index) => (
-                  <Page
-                    key={`page_${index + 1}`}
-                    pageNumber={index + 1}
-                    width={pdfPageWidth}
-                    scale={zoom / 100}
-                    renderTextLayer={false}
-                    renderAnnotationLayer={false}
-                  />
+                 <Page
+                 key={`page_${index + 1}`}
+                   pageNumber={index + 1}
+                   width={pdfPageWidth * (zoom / 100)}
+                     renderTextLayer={false}
+                       renderAnnotationLayer={false}
+                       />
                 ))}
               </PdfDocument>
             )}
