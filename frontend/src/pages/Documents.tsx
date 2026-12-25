@@ -112,6 +112,14 @@ function Documents({
   const isCurrentImage = pdfFilename ? isImageFile(pdfFilename) : false;
 
   useEffect(() => {
+  console.log("Rendering PDF viewer:", {
+    pdfUrl,
+    numPages,
+    isCurrentImage,
+  });
+}, [pdfUrl, numPages, isCurrentImage]);
+
+  useEffect(() => {
     setZoom(100);
     setNumPages(0);
   }, [pdfUrl]);
@@ -418,6 +426,8 @@ function Documents({
                 />
               </div>
             ) : (
+
+
          <PdfDocument
   file={pdfUrl}
   onLoadSuccess={({ numPages }) => {
