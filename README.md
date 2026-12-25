@@ -1,4 +1,4 @@
-# DocuMind-AI
+# FileZeno-AI
 
 **An AI-powered document management and assistant platform.**
 
@@ -42,7 +42,7 @@ Managing and finding information in multiple documents can be time-consuming. Do
 ## Project Structure
 
 ```text
-DocuMind-AI/
+FileZeno-AI/
 │
 ├── backend/
 │   ├── app/
@@ -68,8 +68,8 @@ DocuMind-AI/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/shyam-byt/DocuMind-AI.git
-cd DocuMind-AI
+git clone https://github.com/shyam-byt/FileZeno-AI.git
+cd FileZeno-AI
 ```
 
 ### 2. Backend Setup
@@ -130,6 +130,6 @@ Frontend URL: `http://localhost:5173`
 
 ## Project Goal
 
-The goal of DocuMind-AI is to build a smart document assistant that makes storing, searching, understanding, and managing documents easier.
+The goal of FileZeno-AI is to build a smart document assistant that makes storing, searching, understanding, and managing documents easier.
 
-*DocuMind-AI – Making documents easier to understand.*
+*FileZeno-AI – Making documents easier to understand.*
