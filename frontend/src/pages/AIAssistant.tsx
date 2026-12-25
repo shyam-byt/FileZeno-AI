@@ -118,7 +118,7 @@ function AIAssistant({
               }`}
             >
               <p className="chat-sender">
-                {chat.role === "user" ? "You" : "DocuMind AI"}
+                {chat.role === "user" ? "You" : "FileZeno AI"}
               </p>
 
               <div className="chat-message-content">
@@ -129,7 +129,7 @@ function AIAssistant({
 
           {loading && (
             <div className="chat-bubble chat-assistant chat-thinking">
-              <p className="chat-sender">DocuMind AI</p>
+              <p className="chat-sender">FileZeno AI</p>
               AI is thinking...
             </div>
           )}

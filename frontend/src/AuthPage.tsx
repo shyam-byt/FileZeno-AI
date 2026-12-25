@@ -116,7 +116,7 @@ function AuthLogo() {
           </linearGradient>
         </defs>
       </svg>
-      <h1>DocuMind <span>AI</span></h1>
+      <h1>FileZeno <span>AI</span></h1>
     </div>
   );
 }
@@ -463,7 +463,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
         <div className="splash-glow splash-glow-two" />
         <div className="splash-content">
           <div className="splash-logo"><span>D</span></div>
-          <h1>DocuMind<span>-AI</span></h1>
+          <h1>FileZeno<span>-AI</span></h1>
           <p className="splash-tagline">Your Documents. One Intelligent Space.</p>
           <div className="splash-loader"><span /><span /><span /></div>
           <p className="splash-loading-text">Preparing your workspace...</p>
@@ -490,13 +490,13 @@ function AuthPage({ onLogin }: AuthPageProps) {
           </div>
         </div>
 
-        <h1 className="onboarding-logo">DocuMind <span>AI</span></h1>
+        <h1 className="onboarding-logo">FileZeno <span>AI</span></h1>
         <h2 className="onboarding-tagline">Your Documents,<br />Smarter with AI</h2>
         <div className="onboarding-underline" />
         <OnboardingIllustration />
 
         <div className="onboarding-description">
-          <h2>Welcome to DocuMind AI!</h2>
+          <h2>Welcome to FileZeno AI!</h2>
           <p>Store, organize and get details<br />of your documents with AI.</p>
         </div>
 
@@ -572,7 +572,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
           </h2>
           <p>
             {isSignup
-              ? "Create your DocuMind account"
+              ? "Create your FileZeno account"
               : isForgotScreen
                 ? "Enter your registered email address"
                 : isVerifyScreen

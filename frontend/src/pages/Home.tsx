@@ -17,7 +17,7 @@ function Home({
       <header className="home-brand-header">
         <div className="home-brand-icon">D</div>
         <div>
-          <h1>DocuMind <span>AI</span></h1>
+          <h1>FileZeno <span>AI</span></h1>
           <p>Your Intelligent Document Workspace</p>
         </div>
       </header>

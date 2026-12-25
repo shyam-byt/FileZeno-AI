@@ -88,7 +88,7 @@ def send_otp_email(email: str, otp: str):
         raise RuntimeError("SMTP configuration is incomplete.")
 
     message = EmailMessage()
-    message["Subject"] = "DocuMind-AI Password Reset OTP"
+    message["Subject"] = "FileZeno-AI Password Reset OTP"
     message["From"] = smtp_email
     message["To"] = email
 
@@ -96,7 +96,7 @@ def send_otp_email(email: str, otp: str):
         f"""
 Hello,
 
-Your DocuMind-AI password reset OTP is:
+Your FileZeno-AI password reset OTP is:
 
 {otp}
 
@@ -106,7 +106,7 @@ If you did not request a password reset, please ignore this email.
 
 Do not share this OTP with anyone.
         
-DocuMind-AI Team
+FileZeno-AI Team
 """
     )
 

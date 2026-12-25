@@ -486,7 +486,7 @@ function ProfilePage({ userName, token, apiUrl, onBack, onNameChange }: ProfileP
           <span className="coming-soon">Coming Soon</span>
         </div>
         <div className="security-row">
-          <div><strong>4-digit mPIN</strong><p>Securely unlock your DocuMind account.</p></div>
+          <div><strong>4-digit mPIN</strong><p>Securely unlock your FileZeno account.</p></div>
           <span className="coming-soon">Coming Soon</span>
         </div>
         <div className="security-row">

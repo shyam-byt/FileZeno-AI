@@ -133,7 +133,7 @@ function Settings({ userName, onLogout }: SettingsProps) {
         <div className="panel-header">
           <div>
             <h3>Sign Out</h3>
-            <p>Sign out of your DocuMind-AI account.</p>
+            <p>Sign out of your FileZeno-AI account.</p>
           </div>
         </div>
 

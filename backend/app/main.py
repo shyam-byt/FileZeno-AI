@@ -63,7 +63,7 @@ ALLOWED_MIME_TYPES = {
 
 
 # FastAPI application
-app = FastAPI(title="DocuMind-AI")
+app = FastAPI(title="FileZeno-AI")
 
 Base.metadata.create_all(bind=engine)
 
@@ -329,7 +329,7 @@ def prepare_conversation_history(history):
 # Health check
 @app.get("/")
 async def home():
-    return {"message": "Welcome to DocuMind-AI"}
+    return {"message": "Welcome to FileZeno-AI"}
 
 
 @app.get("/test")
@@ -818,7 +818,7 @@ def chat_with_document(
         )
 
         prompt = f"""
-You are DocuMind-AI, an intelligent document assistant.
+You are FileZeno-AI, an intelligent document assistant.
 
 Answer using only the relevant information in the document context.
 
@@ -915,7 +915,7 @@ def chat_with_all_documents(
         )
 
         prompt = f"""
-You are DocuMind-AI, an intelligent multi-document assistant.
+You are FileZeno-AI, an intelligent multi-document assistant.
 
 Answer the user's question using only the provided document context.
 

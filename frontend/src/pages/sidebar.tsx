@@ -15,7 +15,7 @@ function Sidebar() {
         <div className="brand-icon">D</div>
 
         <div>
-          <h2>DocuMind</h2>
+          <h2>FileZeno</h2>
           <span>AI Workspace</span>
         </div>
       </div>
