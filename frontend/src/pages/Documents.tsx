@@ -442,6 +442,12 @@ useEffect(() => {
     console.log("Setting numPages:", numPages);
     setNumPages(numPages);
 
+  console.log("STATE BEFORE:", numPages);
+
+setNumPages(numPages);
+
+console.log("STATE UPDATE CALLED");
+
 setTimeout(() => {
   console.log("PDF STATE CHECK:", {
     numPages,
