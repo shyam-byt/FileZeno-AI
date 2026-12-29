@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 type AuthUser = {
   id: number;
@@ -86,8 +86,18 @@ function OnboardingIllustration() {
         />
         <path d="M220 289V330" stroke="white" strokeWidth="3" />
       </g>
-      <path d="M352 48L360 28M371 61L390 45M379 83L401 78" stroke="#6126D8" strokeWidth="8" strokeLinecap="round" />
-      <path d="M155 48L160 30M172 54L187 39" stroke="#6126D8" strokeWidth="7" strokeLinecap="round" />
+      <path
+        d="M352 48L360 28M371 61L390 45M379 83L401 78"
+        stroke="#6126D8"
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M155 48L160 30M172 54L187 39"
+        stroke="#6126D8"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -101,7 +111,12 @@ function AuthLogo() {
           fill="url(#docGradient)"
         />
         <path d="M73 8V29C73 33 76 36 80 36H100" stroke="white" strokeWidth="5" />
-        <path d="M30 36H62M30 49H62M30 62H53" stroke="white" strokeWidth="5" strokeLinecap="round" />
+        <path
+          d="M30 36H62M30 49H62M30 62H53"
+          stroke="white"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
         <circle cx="82" cy="72" r="23" fill="#7138E8" stroke="white" strokeWidth="4" />
         <path
           d="M82 55V89M82 62C73 53 65 62 70 69C63 75 70 84 78 80M82 62C91 53 99 62 94 69C101 75 94 84 86 80"
@@ -116,17 +131,20 @@ function AuthLogo() {
           </linearGradient>
         </defs>
       </svg>
-      <h1>FileZeno <span>AI</span></h1>
+      <h1>
+        FileZeno <span>AI</span>
+      </h1>
     </div>
   );
 }
 
 function AuthPage({ onLogin }: AuthPageProps) {
- const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+  const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
   const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
   const [screen, setScreen] = useState<"splash" | "onboarding" | "auth">("splash");
   const [isSignup, setIsSignup] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(0);
 
   const [authMode, setAuthMode] = useState<
     "login" | "forgot" | "verify" | "reset"
@@ -142,6 +160,41 @@ function AuthPage({ onLogin }: AuthPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const onboardingPages = [
+    {
+      tagline: <>Your Documents,<br />Smarter with AI</>,
+      title: "Welcome to FileZeno AI!",
+      description: <>Store, organize and get details<br />of your documents with AI.</>,
+      features: [
+        { icon: "🔒", text: <>Keep Your<br />Documents Safe</> },
+        { icon: "⚡", text: <>Get Instant<br />Details</> },
+        { icon: "✦", text: <>Smarter<br />Insights</> },
+      ],
+    },
+    {
+      tagline: <>Your Personal<br />AI Assistant</>,
+      title: "Meet Your AI Assistant",
+      description: <>Ask questions about your PDFs<br />and get instant answers.</>,
+      features: [
+        { icon: "✦", text: <>Ask Your<br />Documents</> },
+        { icon: "⚡", text: <>Instant<br />Answers</> },
+        { icon: "⌕", text: <>Smart<br />Search</> },
+      ],
+    },
+    {
+      tagline: <>Everything in<br />One Digital Locker</>,
+      title: "Your Digital Document Hub",
+      description: <>Manage, access and organize<br />your important documents.</>,
+      features: [
+        { icon: "📁", text: <>Easy<br />Organization</> },
+        { icon: "🔐", text: <>Private &<br />Secure</> },
+        { icon: "📱", text: <>Access<br />Anywhere</> },
+      ],
+    },
+  ];
+
+  const currentPage = onboardingPages[onboardingStep];
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -159,51 +212,58 @@ function AuthPage({ onLogin }: AuthPageProps) {
     setSuccess("");
   };
 
-  // Google Login
-  const handleGoogleLogin = async (credential: string) => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(`${API_URL}/auth/google`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          id_token: credential,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Google login failed.");
-      }
-
-      if (!data.access_token || !data.user) {
-        throw new Error("Invalid server response.");
-      }
-
-      onLogin(data.access_token, data.user);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Google login failed. Please try again."
-      );
-    } finally {
-      setLoading(false);
+  const nextOnboarding = () => {
+    if (onboardingStep < onboardingPages.length - 1) {
+      setOnboardingStep((previous) => previous + 1);
+    } else {
+      openLogin();
     }
   };
 
+  // Google Login
+  const handleGoogleLogin = useCallback(
+    async (credential: string) => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(`${API_URL}/auth/google`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            id_token: credential,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Google login failed.");
+        }
+
+        if (!data.access_token || !data.user) {
+          throw new Error("Invalid server response.");
+        }
+
+        onLogin(data.access_token, data.user);
+      } catch (error) {
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Google login failed. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [API_URL, onLogin]
+  );
+
   // Load Google Identity Services
   useEffect(() => {
-    if (
-      screen !== "auth" ||
-      isSignup ||
-      authMode !== "login"
-    ) {
+    if (screen !== "auth" || isSignup || authMode !== "login") {
       return;
     }
 
@@ -212,7 +272,11 @@ function AuthPage({ onLogin }: AuthPageProps) {
       return;
     }
 
+    let cancelled = false;
+
     const renderGoogleButton = () => {
+      if (cancelled) return;
+
       const google = window.google;
       const buttonContainer = document.getElementById("google-login-button");
 
@@ -224,30 +288,34 @@ function AuthPage({ onLogin }: AuthPageProps) {
         client_id: GOOGLE_CLIENT_ID,
         callback: (response) => {
           if (response.credential) {
-            handleGoogleLogin(response.credential);
+            void handleGoogleLogin(response.credential);
           }
         },
       });
 
-    google.accounts.id.renderButton(buttonContainer, {
-  theme: "outline",
-  size: "large",
-  width: Math.floor(buttonContainer.getBoundingClientRect().width),
-  text: "continue_with",
-  shape: "rectangular",
-});
+      google.accounts.id.renderButton(buttonContainer, {
+        theme: "outline",
+        size: "large",
+        width: Math.floor(buttonContainer.getBoundingClientRect().width),
+        text: "continue_with",
+        shape: "rectangular",
+      });
     };
 
     if (window.google) {
       renderGoogleButton();
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
     const existingScript = document.getElementById("google-identity-script");
 
     if (existingScript) {
       existingScript.addEventListener("load", renderGoogleButton);
+
       return () => {
+        cancelled = true;
         existingScript.removeEventListener("load", renderGoogleButton);
       };
     }
@@ -259,11 +327,17 @@ function AuthPage({ onLogin }: AuthPageProps) {
     script.defer = true;
     script.onload = renderGoogleButton;
     script.onerror = () => {
-      setError("Unable to load Google Login. Please try again.");
+      if (!cancelled) {
+        setError("Unable to load Google Login. Please try again.");
+      }
     };
 
     document.head.appendChild(script);
-  }, [screen, isSignup, authMode, GOOGLE_CLIENT_ID]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [screen, isSignup, authMode, GOOGLE_CLIENT_ID, handleGoogleLogin]);
 
   // Login and Signup
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -461,13 +535,27 @@ function AuthPage({ onLogin }: AuthPageProps) {
       <div className="splash-page">
         <div className="splash-glow splash-glow-one" />
         <div className="splash-glow splash-glow-two" />
+
         <div className="splash-content">
-          <div className="splash-logo"><span>D</span></div>
-          <h1>FileZeno<span>-AI</span></h1>
-          <p className="splash-tagline">Your Documents. One Intelligent Space.</p>
-          <div className="splash-loader"><span /><span /><span /></div>
-          <p className="splash-loading-text">Preparing your workspace...</p>
+          <div className="splash-logo">
+            <span>D</span>
+          </div>
+          <h1>
+            FileZeno<span>-AI</span>
+          </h1>
+          <p className="splash-tagline">
+            Your Documents. One Intelligent Space.
+          </p>
+          <div className="splash-loader">
+            <span />
+            <span />
+            <span />
+          </div>
+          <p className="splash-loading-text">
+            Preparing your workspace...
+          </p>
         </div>
+
         <div className="splash-footer">Secure · Smart · Simple</div>
       </div>
     );
@@ -479,7 +567,11 @@ function AuthPage({ onLogin }: AuthPageProps) {
         <div className="onboarding-decoration onboarding-decoration-top" />
         <div className="onboarding-decoration onboarding-decoration-bottom" />
 
-        <button className="onboarding-skip" onClick={openLogin}>
+        <button
+          type="button"
+          className="onboarding-skip"
+          onClick={openLogin}
+        >
           Skip <span>›</span>
         </button>
 
@@ -490,37 +582,56 @@ function AuthPage({ onLogin }: AuthPageProps) {
           </div>
         </div>
 
-        <h1 className="onboarding-logo">FileZeno <span>AI</span></h1>
-        <h2 className="onboarding-tagline">Your Documents,<br />Smarter with AI</h2>
+        <h1 className="onboarding-logo">
+          FileZeno <span>AI</span>
+        </h1>
+
+        <h2 className="onboarding-tagline">
+          {currentPage.tagline}
+        </h2>
+
         <div className="onboarding-underline" />
+
         <OnboardingIllustration />
 
         <div className="onboarding-description">
-          <h2>Welcome to FileZeno AI!</h2>
-          <p>Store, organize and get details<br />of your documents with AI.</p>
+          <h2>{currentPage.title}</h2>
+          <p>{currentPage.description}</p>
         </div>
 
         <div className="onboarding-features">
-          <div className="onboarding-feature">
-            <span className="feature-icon">🔒</span>
-            <p>Keep Your<br />Documents Safe</p>
-          </div>
-          <div className="onboarding-feature">
-            <span className="feature-icon">⚡</span>
-            <p>Get Instant<br />Details</p>
-          </div>
-          <div className="onboarding-feature">
-            <span className="feature-icon">✦</span>
-            <p>Smarter<br />Insights</p>
-          </div>
+          {currentPage.features.map((feature, index) => (
+            <div className="onboarding-feature" key={index}>
+              <span className="feature-icon">{feature.icon}</span>
+              <p>{feature.text}</p>
+            </div>
+          ))}
         </div>
 
-        <button className="onboarding-start" onClick={openLogin}>
-          Get Started <span>→</span>
+        <button
+          type="button"
+          className="onboarding-start"
+          onClick={nextOnboarding}
+        >
+          {onboardingStep === onboardingPages.length - 1
+            ? "Get Started"
+            : "Next"}
+          <span>→</span>
         </button>
 
         <div className="onboarding-dots">
-          <span className="active" /><span /><span />
+          {onboardingPages.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`onboarding-dot ${
+                onboardingStep === index ? "active" : ""
+              }`}
+              onClick={() => setOnboardingStep(index)}
+              aria-label={`Go to onboarding page ${index + 1}`}
+              aria-current={onboardingStep === index ? "step" : undefined}
+            />
+          ))}
         </div>
       </div>
     );
@@ -570,6 +681,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
                     ? "Create New Password"
                     : "Welcome Back!"}
           </h2>
+
           <p>
             {isSignup
               ? "Create your FileZeno account"
@@ -583,7 +695,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
           </p>
         </div>
 
-        {isLoginScreen || isSignup ? (
+        {(isLoginScreen || isSignup) && (
           <form className="new-auth-form" onSubmit={handleSubmit}>
             {isSignup && (
               <div className="new-auth-input-wrap">
@@ -625,6 +737,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
                 minLength={8}
                 maxLength={128}
               />
+
               <button
                 type="button"
                 className="new-auth-password-toggle"
@@ -649,8 +762,17 @@ function AuthPage({ onLogin }: AuthPageProps) {
               </button>
             )}
 
-            {error && <div className="new-auth-error" role="alert">{error}</div>}
-            {success && <div className="new-auth-success" role="status">{success}</div>}
+            {error && (
+              <div className="new-auth-error" role="alert">
+                {error}
+              </div>
+            )}
+
+            {success && (
+              <div className="new-auth-success" role="status">
+                {success}
+              </div>
+            )}
 
             <button
               type="submit"
@@ -664,7 +786,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
                   : "Login"}
             </button>
           </form>
-        ) : null}
+        )}
 
         {isForgotScreen && (
           <form className="new-auth-form" onSubmit={handleForgotPassword}>
@@ -680,10 +802,23 @@ function AuthPage({ onLogin }: AuthPageProps) {
               />
             </div>
 
-            {error && <div className="new-auth-error" role="alert">{error}</div>}
-            {success && <div className="new-auth-success" role="status">{success}</div>}
+            {error && (
+              <div className="new-auth-error" role="alert">
+                {error}
+              </div>
+            )}
 
-            <button className="new-auth-submit" type="submit" disabled={loading}>
+            {success && (
+              <div className="new-auth-success" role="status">
+                {success}
+              </div>
+            )}
+
+            <button
+              className="new-auth-submit"
+              type="submit"
+              disabled={loading}
+            >
               {loading ? "Sending OTP..." : "Send OTP"}
             </button>
           </form>
@@ -707,10 +842,23 @@ function AuthPage({ onLogin }: AuthPageProps) {
               />
             </div>
 
-            {error && <div className="new-auth-error" role="alert">{error}</div>}
-            {success && <div className="new-auth-success" role="status">{success}</div>}
+            {error && (
+              <div className="new-auth-error" role="alert">
+                {error}
+              </div>
+            )}
 
-            <button className="new-auth-submit" type="submit" disabled={loading}>
+            {success && (
+              <div className="new-auth-success" role="status">
+                {success}
+              </div>
+            )}
+
+            <button
+              className="new-auth-submit"
+              type="submit"
+              disabled={loading}
+            >
               {loading ? "Verifying..." : "Verify OTP"}
             </button>
 
@@ -743,6 +891,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
                 maxLength={128}
                 required
               />
+
               <button
                 type="button"
                 className="new-auth-password-toggle"
@@ -753,9 +902,17 @@ function AuthPage({ onLogin }: AuthPageProps) {
               </button>
             </div>
 
-            {error && <div className="new-auth-error" role="alert">{error}</div>}
+            {error && (
+              <div className="new-auth-error" role="alert">
+                {error}
+              </div>
+            )}
 
-            <button className="new-auth-submit" type="submit" disabled={loading}>
+            <button
+              className="new-auth-submit"
+              type="submit"
+              disabled={loading}
+            >
               {loading ? "Updating..." : "Reset Password"}
             </button>
           </form>
@@ -771,11 +928,13 @@ function AuthPage({ onLogin }: AuthPageProps) {
 
             <div className="new-auth-google" id="google-login-button" />
 
-            {loading && <p className="new-auth-loading">Signing in...</p>}
+            {loading && (
+              <p className="new-auth-loading">Signing in...</p>
+            )}
           </>
         )}
 
-        {(isLoginScreen && !isSignup) && (
+        {isLoginScreen && !isSignup && (
           <div className="new-auth-switch">
             <span>Don't have an account?</span>
             <button

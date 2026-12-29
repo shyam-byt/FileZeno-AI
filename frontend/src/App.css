@@ -2451,7 +2451,6 @@ button:disabled {
   cursor: pointer;
   transition: transform 0.2s ease;
 }
-
 .onboarding-start:active {
   transform: scale(0.98);
 }
@@ -2466,18 +2465,25 @@ button:disabled {
   display: flex;
   gap: 12px;
   justify-content: center;
+  align-items: center;
   margin-top: 20px;
   padding-bottom: 5px;
 }
 
-.onboarding-dots span {
+.onboarding-dot {
   width: 12px;
   height: 12px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
   background: #d8c9f5;
+  cursor: pointer;
+  transition: all 0.25s ease;
 }
 
-.onboarding-dots span.active {
+.onboarding-dot.active {
+  width: 28px;
+  border-radius: 20px;
   background: #6530dc;
 }
 
