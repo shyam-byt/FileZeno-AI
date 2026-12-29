@@ -7,6 +7,7 @@ function Sidebar() {
     { path: "/documents", label: "My Documents", icon: "▤" },
     { path: "/assistant", label: "AI Assistant", icon: "✦" },
     { path: "/search", label: "Smart Search", icon: "⌕" },
+    { path: "/support", label: "Help & Support", icon: "💬" },
   ];
 
   return (
@@ -28,7 +29,7 @@ function Sidebar() {
             <NavLink
               key={item.path}
               to={item.path}
-              className={({ isActive }: { isActive: boolean }) =>
+              className={({ isActive }) =>
                 isActive ? "nav-item active" : "nav-item"
               }
             >
@@ -42,7 +43,7 @@ function Sidebar() {
       <div className="sidebar-bottom">
         <NavLink
           to="/settings"
-          className={({ isActive }: { isActive: boolean }) =>
+          className={({ isActive }) =>
             isActive ? "nav-item active" : "nav-item"
           }
         >

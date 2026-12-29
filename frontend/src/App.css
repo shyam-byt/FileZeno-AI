@@ -4673,4 +4673,405 @@ button:disabled {
     gap: 8px;
   }
 
+/* ================================
+   CUSTOMER SUPPORT PAGE
+================================ */
+
+.support-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 40px;
+  background: #f8f7fc;
+}
+
+.support-header {
+  margin-bottom: 35px;
+}
+
+.support-tag {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #eee7ff;
+  color: #7138d5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.support-header h1 {
+  margin: 16px 0 8px;
+  color: #241b38;
+  font-size: 32px;
+  font-weight: 750;
+}
+
+.support-header p {
+  margin: 0;
+  color: #777184;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.support-card {
+  width: 100%;
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 45px 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #eee9f6;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(65, 35, 110, 0.06);
+}
+
+.support-icon {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #eee7ff;
+  font-size: 36px;
+  margin-bottom: 22px;
+}
+
+.support-card h2 {
+  margin: 0 0 12px;
+  color: #282039;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.support-card p {
+  max-width: 440px;
+  margin: 0 0 28px;
+  color: #777184;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.support-whatsapp-btn {
+  min-height: 52px;
+  padding: 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border-radius: 12px;
+  background: #25d366;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.support-whatsapp-btn:hover {
+  background: #1fbd5b;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.2);
+}
+
+.support-whatsapp-btn span {
+  font-size: 22px;
+}
+
+.support-availability {
+  margin-top: 22px;
+  color: #9992a5;
+  font-size: 12px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .support-page {
+    padding: 25px 16px 100px;
+  }
+
+  .support-header {
+    margin-bottom: 25px;
+  }
+
+  .support-header h1 {
+    font-size: 27px;
+  }
+
+  .support-header p {
+    font-size: 13px;
+  }
+
+  .support-card {
+    margin: 20px auto;
+    padding: 35px 20px;
+    border-radius: 18px;
+  }
+
+  .support-card h2 {
+    font-size: 20px;
+  }
+
+  .support-card p {
+    font-size: 13px;
+  }
+
+  .support-whatsapp-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+}
+
+/* WHATSAPP QR CODE */
+
+.support-qr-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  margin: 5px 0 12px;
+  background: #ffffff;
+  border: 1px solid #eee9f6;
+  border-radius: 16px;
+}
+
+.support-qr-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.support-qr-label {
+  color: #7138d5;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 480px) {
+  .support-qr-container {
+    padding: 10px;
+  }
+}
+
+/* SUPPORT TICKET SYSTEM */
+
+.support-ticket-card {
+  width: 100%;
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 28px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.support-ticket-card h2,
+.support-tickets-section h2 {
+  color: var(--text-primary, #1f2937);
+  margin-bottom: 8px;
+}
+
+.support-ticket-card > p {
+  color: #777;
+  margin-bottom: 22px;
+}
+
+.support-ticket-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.support-ticket-card label {
+  font-weight: 600;
+  color: var(--text-primary, #333);
+}
+
+.support-ticket-card input,
+.support-ticket-card textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #dcdce5;
+  border-radius: 10px;
+  font: inherit;
+  outline: none;
+  background: #fff;
+  color: #222;
+  resize: vertical;
+}
+
+.support-ticket-card input:focus,
+.support-ticket-card textarea:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+.support-submit-btn {
+  padding: 13px 20px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.support-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.support-success {
+  margin-top: 15px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.support-error {
+  margin-top: 15px;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* MY TICKETS */
+
+.support-tickets-section {
+  width: 100%;
+  max-width: 850px;
+  margin: 30px auto;
+}
+
+.support-tickets-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.support-tickets-heading button {
+  padding: 9px 15px;
+  border: 1px solid #7c3aed;
+  border-radius: 9px;
+  color: #7c3aed;
+  background: transparent;
+  cursor: pointer;
+}
+
+.support-tickets-heading button:disabled {
+  opacity: 0.5;
+}
+
+.support-ticket-item {
+  padding: 20px;
+  margin-bottom: 15px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: var(--card-bg, #fff);
+  overflow-wrap: anywhere;
+}
+
+.support-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.support-ticket-top strong {
+  color: var(--text-primary, #222);
+}
+
+.support-ticket-id {
+  margin-top: 10px;
+  color: #7c3aed;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ticket-status {
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticket-status.open {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.ticket-status.in-progress {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.ticket-status.resolved {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.support-admin-reply {
+  margin-top: 16px;
+  padding: 15px;
+  border-left: 4px solid #7c3aed;
+  border-radius: 8px;
+  background: #f5f3ff;
+}
+
+.support-admin-reply strong {
+  color: #6d28d9;
+}
+
+.support-admin-reply p {
+  margin-top: 8px;
+  color: #333;
+}
+
+.support-empty {
+  padding: 22px;
+  text-align: center;
+  color: #888;
+  border: 1px dashed #ccc;
+  border-radius: 12px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+  .support-ticket-card {
+    padding: 18px;
+    margin: 18px auto;
+  }
+
+  .support-tickets-section {
+    margin: 22px auto;
+  }
+
+  .support-ticket-item {
+    padding: 15px;
+  }
+
+  .support-ticket-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .support-tickets-heading {
+    align-items: flex-start;
+  }
+
+  .support-ticket-card input,
+  .support-ticket-card textarea {
+    font-size: 16px;
+  }
+}
 

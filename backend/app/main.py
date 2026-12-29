@@ -13,11 +13,12 @@ from pydantic import BaseModel, Field
 from google import genai
 from sqlalchemy.orm import Session
 from supabase import create_client, Client as SupabaseClient
+from app.models import User, Document, DocumentChunk,SupportTicket
+from app.core.security import get_current_user
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.profile import router as profile_router
 from app.database import Base, engine, get_db
-from app.models import User, Document, DocumentChunk
 
 
 logger = logging.getLogger(__name__)
@@ -975,3 +976,138 @@ Provide a helpful answer with document and chunk references.
             status_code=502,
             detail=f"Multi-document RAG chat failed: {str(error)}",
         )
+
+
+
+
+from pydantic import BaseModel, Field
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import desc
+import uuid
+
+
+class CreateTicketRequest(BaseModel):
+    subject: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=10, max_length=5000)
+
+
+class AdminReplyRequest(BaseModel):
+    reply: str = Field(min_length=1, max_length=5000)
+    status: str = Field(default="In Progress")
+
+
+# CREATE SUPPORT TICKET
+@app.post("/support/tickets")
+def create_ticket(
+    data: CreateTicketRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    ticket = SupportTicket(
+        ticket_id=f"FZ-{uuid.uuid4().hex[:8].upper()}",
+        user_id=current_user.id,
+        subject=data.subject.strip(),
+        description=data.description.strip(),
+        status="Open"
+    )
+
+    db.add(ticket)
+    db.commit()
+    db.refresh(ticket)
+
+    return {
+        "message": "Support ticket created successfully.",
+        "ticket": {
+            "ticket_id": ticket.ticket_id,
+            "subject": ticket.subject,
+            "description": ticket.description,
+            "status": ticket.status,
+            "admin_reply": ticket.admin_reply,
+            "created_at": ticket.created_at
+        }
+    }
+
+
+# GET MY SUPPORT TICKETS
+@app.get("/support/tickets")
+def get_my_tickets(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    tickets = db.query(SupportTicket).filter(
+        SupportTicket.user_id == current_user.id
+    ).order_by(desc(SupportTicket.created_at)).all()
+
+    return {"tickets": tickets}
+
+
+# GET SINGLE TICKET
+@app.get("/support/tickets/{ticket_id}")
+def get_ticket(
+    ticket_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    ticket = db.query(SupportTicket).filter(
+        SupportTicket.ticket_id == ticket_id,
+        SupportTicket.user_id == current_user.id
+    ).first()
+
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Ticket not found.")
+
+    return {"ticket": ticket}
+
+
+# ADMIN: GET ALL TICKETS
+@app.get("/admin/support/tickets")
+def admin_get_tickets(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    admin_email = os.getenv("ADMIN_EMAIL", "").lower()
+
+    if not admin_email or current_user.email.lower() != admin_email:
+        raise HTTPException(status_code=403, detail="Admin access required.")
+
+    tickets = db.query(SupportTicket).order_by(
+        desc(SupportTicket.created_at)
+    ).all()
+
+    return {"tickets": tickets}
+
+
+# ADMIN: REPLY TO TICKET
+@app.put("/admin/support/tickets/{ticket_id}/reply")
+def admin_reply_ticket(
+    ticket_id: str,
+    data: AdminReplyRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    admin_email = os.getenv("ADMIN_EMAIL", "").lower()
+
+    if not admin_email or current_user.email.lower() != admin_email:
+        raise HTTPException(status_code=403, detail="Admin access required.")
+
+    if data.status not in ["Open", "In Progress", "Resolved"]:
+        raise HTTPException(status_code=400, detail="Invalid ticket status.")
+
+    ticket = db.query(SupportTicket).filter(
+        SupportTicket.ticket_id == ticket_id
+    ).first()
+
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Ticket not found.")
+
+    ticket.admin_reply = data.reply.strip()
+    ticket.status = data.status
+
+    db.commit()
+    db.refresh(ticket)
+
+    return {
+        "message": "Reply sent successfully.",
+        "ticket": ticket
+    }

@@ -22,12 +22,10 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
 
-    # Contact Details
     phone = Column(String(20), nullable=True)
     date_of_birth = Column(String(10), nullable=True)
     gender = Column(String(30), nullable=True)
 
-    # Address Details
     house = Column(String(150), nullable=True)
     street = Column(String(255), nullable=True)
     city = Column(String(100), nullable=True)
@@ -35,7 +33,6 @@ class User(Base):
     pin_code = Column(String(6), nullable=True)
     country = Column(String(100), nullable=True)
 
-    # Encrypted Identity Details
     aadhaar_encrypted = Column(Text, nullable=True)
     pan_encrypted = Column(Text, nullable=True)
 
@@ -59,7 +56,7 @@ class PasswordResetOTP(Base):
     is_used = Column(Boolean, default=False, nullable=False)
 
     created_at = Column(
-        DateTime(timezone=True),
+        DateTime,
         server_default=func.now()
     )
 
@@ -77,11 +74,55 @@ class DocumentChunk(Base):
     __tablename__ = "document_chunks"
 
     id = Column(Integer, primary_key=True, index=True)
+
     document_id = Column(
         Integer,
         ForeignKey("documents.id", ondelete="CASCADE")
     )
+
     chunk_text = Column(Text, nullable=False)
     embedding = Column(Vector(3072))
     chunk_index = Column(Integer, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
+
+
+class SupportTicket(Base):
+    __tablename__ = "support_tickets"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    ticket_id = Column(
+        String(30),
+        unique=True,
+        index=True,
+        nullable=False
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    subject = Column(String(200), nullable=False)
+    description = Column(Text, nullable=False)
+
+    status = Column(
+        String(30),
+        default="Open",
+        nullable=False
+    )
+
+    admin_reply = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime,
+        server_default=func.now()
+    )
+
+    updated_at = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )

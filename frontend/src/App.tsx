@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
+import Support from "./pages/Support";
 import {
   Routes,
   Route,
@@ -744,8 +745,16 @@ function App() {
               />
             }
           />
-
-          <Route
+       <Route
+  path="/support"
+  element={
+    <Support
+      token={token}
+      apiUrl={API_URL}
+    />
+  }
+/>  
+           <Route
             path="/profile"
             element={
               <ProfilePage
@@ -756,7 +765,7 @@ function App() {
                 onNameChange={handleNameChange}
               />
             }
-          />
+            />
 
           <Route
             path="*"
@@ -806,6 +815,15 @@ function App() {
           <span className="mobile-nav-icon">⌕</span>
           <span>Search</span>
         </NavLink>
+        <NavLink
+  to="/support"
+  className={({ isActive }) =>
+    isActive ? "mobile-nav-item active" : "mobile-nav-item"
+  }
+>
+  <span className="mobile-nav-icon">💬</span>
+  <span>Support</span>
+</NavLink>
 
         <NavLink
           to="/settings"
