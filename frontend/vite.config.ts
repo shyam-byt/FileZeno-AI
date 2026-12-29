@@ -11,4 +11,7 @@ export default defineConfig({
   optimizeDeps: {
     include: ["react", "react-dom", "react-pdf"],
   },
+  build: {
+    chunkSizeWarningLimit: 1000,
+  },
 });

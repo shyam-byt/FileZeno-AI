@@ -1,5 +1,6 @@
 
 import os
+import logging
 from pathlib import Path
 from typing import Literal
 
@@ -17,6 +18,9 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.profile import router as profile_router
 from app.database import Base, engine, get_db
 from app.models import User, Document, DocumentChunk
+
+
+logger = logging.getLogger(__name__)
 
 
 # Project paths
@@ -447,6 +451,7 @@ async def upload_file(
             raise
 
         except Exception as error:
+            logger.exception("PDF processing failed for file: %s", safe_name)
             raise HTTPException(
                 status_code=502,
                 detail=f"PDF processing failed: {str(error)}",
@@ -501,13 +506,14 @@ async def upload_file(
         }
 
     except Exception as error:
+        logger.exception("File upload failed for file: %s", safe_name)
         db.rollback()
 
         if uploaded_to_storage:
             try:
                 storage.storage.from_(STORAGE_BUCKET).remove([safe_name])
             except Exception:
-                pass
+                logger.exception("Storage cleanup failed for file: %s", safe_name)
 
         if isinstance(error, HTTPException):
             raise
@@ -723,6 +729,7 @@ def search_document(
 
     except Exception as error:
         raise HTTPException(
+            
             status_code=502,
             detail=f"Search failed: {str(error)}",
         )
