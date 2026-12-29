@@ -128,7 +128,6 @@ useEffect(() => {
 
 useEffect(() => {
   setZoom(100);
-  setNumPages(0);
 }, [pdfUrl]);
 
 useEffect(() => {
