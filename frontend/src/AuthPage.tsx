@@ -10,6 +10,7 @@ type AuthUser = {
 type AuthPageProps = {
   onLogin: (token: string, user: AuthUser) => void;
    language: "en" | "hi";
+   onLanguageChange: (language: "en" | "hi") => void;
 };
 
 type GoogleCredentialResponse = {
@@ -139,7 +140,7 @@ function AuthLogo() {
   );
 }
 
-function AuthPage({ onLogin, language }: AuthPageProps) {
+function AuthPage({ onLogin, language, onLanguageChange }: AuthPageProps) {
   const isHindi = language === "hi";
   const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
   const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
@@ -205,7 +206,20 @@ const onboardingPages = [
 
     return () => clearTimeout(timer);
   }, []);
+useEffect(() => {
+  if (screen !== "onboarding") return;
 
+  const previousBodyOverflow = document.body.style.overflow;
+  const previousHtmlOverflow = document.documentElement.style.overflow;
+
+  document.body.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
+
+  return () => {
+    document.body.style.overflow = previousBodyOverflow;
+    document.documentElement.style.overflow = previousHtmlOverflow;
+  };
+}, [screen]);
   const openLogin = () => {
     setScreen("auth");
     setIsSignup(false);
@@ -623,13 +637,30 @@ const handleResetPassword = async (
         <div className="onboarding-decoration onboarding-decoration-top" />
         <div className="onboarding-decoration onboarding-decoration-bottom" />
 
-        <button
-          type="button"
-          className="onboarding-skip"
-          onClick={openLogin}
-        >
-          {isHindi ? "छोड़ें" : "Skip"} <span>›</span>
-        </button>
+       <div className="onboarding-top-actions">
+  <label className="onboarding-language">
+    <span>🌐</span>
+    <select
+      value={language}
+      onChange={(event) =>
+        onLanguageChange(event.target.value as "en" | "hi")
+      }
+      aria-label="Select language"
+    >
+      <option value="en">EN</option>
+      <option value="hi">हिंदी</option>
+    </select>
+    <span className="language-chevron">⌄</span>
+  </label>
+
+  <button
+    type="button"
+    className="onboarding-skip"
+    onClick={openLogin}
+  >
+    {isHindi ? "छोड़ें" : "Skip"} <span>›</span>
+  </button>
+</div>
 
         <div className="onboarding-brand-icon">
           <div className="onboarding-document-icon">
@@ -670,8 +701,8 @@ const handleResetPassword = async (
           onClick={nextOnboarding}
         >
           {onboardingStep === onboardingPages.length - 1
-            ? "Get Started"
-            : "Next"}
+  ? (isHindi ? "शुरू करें" : "Get Started")
+  : (isHindi ? "अगला" : "Next")}
           <span>→</span>
         </button>
 

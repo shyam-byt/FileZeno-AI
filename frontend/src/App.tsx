@@ -657,6 +657,7 @@ function App() {
           element={
           <AuthPage onLogin={handleLogin}
           language={language}
+          onLanguageChange={setLanguage}
           />}
         />
 
