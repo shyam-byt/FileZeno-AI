@@ -44,6 +44,11 @@ function Settings({ userName, onLogout, language }: SettingsProps) {
       ? "आधार और PAN की जानकारी।"
       : "Aadhaar and PAN information.",
     manageIdentity: isHindi ? "पहचान मैनेज करें" : "Manage Identity",
+    subscription: isHindi ? "सब्सक्रिप्शन और बिलिंग" : "Subscription & Billing",
+    subscriptionDesc: isHindi
+      ? "अपना प्लान और सब्सक्रिप्शन मैनेज करें।"
+      : "Manage your plan and subscription.",
+    viewPlans: isHindi ? "प्लान देखें" : "View Plans",
     security: isHindi ? "अकाउंट सुरक्षा" : "Account Security",
     securityDesc: isHindi
       ? "अपने अकाउंट को सुरक्षित रखें।"
@@ -155,6 +160,23 @@ function Settings({ userName, onLogout, language }: SettingsProps) {
             {t.manageIdentity}
           </button>
         </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-header">
+          <div>
+            <h3>{t.subscription}</h3>
+            <p>{t.subscriptionDesc}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="primary-button"
+          onClick={() => navigate("/subscription")}
+        >
+          {t.viewPlans}
+        </button>
       </section>
 
       <section className="panel">

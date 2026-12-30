@@ -89,6 +89,7 @@ function Support({ token, apiUrl, language }: SupportProps) {
     setError("");
 
     try {
+      console.log("Support Token:", token);
       const response = await fetch(`${apiUrl}/support/tickets`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -96,6 +97,7 @@ function Support({ token, apiUrl, language }: SupportProps) {
       });
 
       const data = await response.json();
+      console.log("Support API Response:", response.status, data);
 
       if (!response.ok) {
         throw new Error(data.detail || t.loadError);

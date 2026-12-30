@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 from supabase import create_client, Client as SupabaseClient
 from app.models import User, Document, DocumentChunk,SupportTicket
 from app.core.security import get_current_user
+import uuid
+from sqlalchemy import desc
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.profile import router as profile_router
@@ -243,13 +245,18 @@ def retrieve_relevant_chunks(
     filename: str,
     question: str,
     top_k: int,
+    user_id: int,
 ):
-    document = get_document_by_filename(db, filename)
+    document = db.query(Document).filter(
+        Document.filename == filename,
+        Document.user_id == user_id,
+        Document.is_locked.is_(False),
+    ).first()
 
     if not document:
         raise HTTPException(
             status_code=404,
-            detail="Document not found in database. Upload the PDF again.",
+            detail="Document not found or locked.",
         )
 
     question_embedding = generate_query_embedding(question)
@@ -279,11 +286,12 @@ def retrieve_relevant_chunks(
     return relevant_chunks
 
 
-# Retrieve relevant chunks from all documents
+# Retrieve relevant chunks from current user's unlocked documents
 def retrieve_chunks_from_all_documents(
     db: Session,
     question: str,
     top_k: int,
+    user_id: int,
 ):
     question_embedding = generate_query_embedding(question)
 
@@ -300,6 +308,10 @@ def retrieve_chunks_from_all_documents(
         .join(
             Document,
             DocumentChunk.document_id == Document.id,
+        )
+        .filter(
+            Document.user_id == user_id,
+            Document.is_locked.is_(False),
         )
         .order_by(distance)
         .limit(top_k)
@@ -355,6 +367,7 @@ async def health_check():
 async def upload_file(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     storage = get_supabase()
 
@@ -373,7 +386,12 @@ async def upload_file(
             detail="Only PDF, JPG, JPEG and PNG files are allowed.",
         )
 
-    if get_document_by_filename(db, safe_name):
+    existing_document = db.query(Document).filter(
+        Document.filename == safe_name,
+        Document.user_id == current_user.id,
+    ).first()
+
+    if existing_document:
         raise HTTPException(
             status_code=409,
             detail="This file already exists.",
@@ -452,13 +470,15 @@ async def upload_file(
             raise
 
         except Exception as error:
-            logger.exception("PDF processing failed for file: %s", safe_name)
+            logger.exception(
+                "PDF processing failed for file: %s",
+                safe_name,
+            )
             raise HTTPException(
                 status_code=502,
                 detail=f"PDF processing failed: {str(error)}",
             )
 
-    # Upload file to Supabase
     uploaded_to_storage = False
 
     try:
@@ -476,6 +496,8 @@ async def upload_file(
         document = Document(
             filename=safe_name,
             file_path=safe_name,
+            user_id=current_user.id,
+            is_locked=False,
         )
 
         db.add(document)
@@ -507,14 +529,23 @@ async def upload_file(
         }
 
     except Exception as error:
-        logger.exception("File upload failed for file: %s", safe_name)
+        logger.exception(
+            "File upload failed for file: %s",
+            safe_name,
+        )
+
         db.rollback()
 
         if uploaded_to_storage:
             try:
-                storage.storage.from_(STORAGE_BUCKET).remove([safe_name])
+                storage.storage.from_(STORAGE_BUCKET).remove(
+                    [safe_name]
+                )
             except Exception:
-                logger.exception("Storage cleanup failed for file: %s", safe_name)
+                logger.exception(
+                    "Storage cleanup failed for file: %s",
+                    safe_name,
+                )
 
         if isinstance(error, HTTPException):
             raise
@@ -527,9 +558,13 @@ async def upload_file(
 
 # Get uploaded documents
 @app.get("/documents")
-def get_documents(db: Session = Depends(get_db)):
+def get_documents(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     documents = (
         db.query(Document)
+        .filter(Document.user_id == current_user.id)
         .order_by(Document.id.desc())
         .all()
     )
@@ -559,6 +594,7 @@ def get_documents(db: Session = Depends(get_db)):
                 Path(document.filename).suffix.lower(),
                 "application/octet-stream",
             ),
+            "is_locked": document.is_locked,
         })
 
     return {
@@ -572,15 +608,19 @@ def get_documents(db: Session = Depends(get_db)):
 def delete_document(
     filename: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     safe_name = Path(filename).name
 
-    document = get_document_by_filename(db, safe_name)
+    document = db.query(Document).filter(
+        Document.filename == safe_name,
+        Document.user_id == current_user.id,
+    ).first()
 
     if not document:
         raise HTTPException(
             status_code=404,
-            detail="Document not found in database.",
+            detail="Document not found.",
         )
 
     storage = get_supabase()
@@ -619,15 +659,25 @@ def delete_document(
 def get_document_file(
     filename: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     safe_name = Path(filename).name
 
-    document = get_document_by_filename(db, safe_name)
+    document = db.query(Document).filter(
+        Document.filename == safe_name,
+        Document.user_id == current_user.id,
+    ).first()
 
     if not document:
         raise HTTPException(
             status_code=404,
             detail="Document not found.",
+        )
+
+    if document.is_locked:
+        raise HTTPException(
+            status_code=403,
+            detail="This document is locked. Please upgrade your plan to access it.",
         )
 
     extension = Path(safe_name).suffix.lower()
@@ -649,12 +699,13 @@ def get_document_file(
         },
     )
 
-
 # Get extracted PDF text
+
 @app.get("/documents/{filename}/text")
 def get_document_text(
     filename: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     safe_name = Path(filename).name
 
@@ -664,12 +715,21 @@ def get_document_text(
             detail="Text extraction is currently supported only for PDFs.",
         )
 
-    document = get_document_by_filename(db, safe_name)
+    document = db.query(Document).filter(
+        Document.filename == safe_name,
+        Document.user_id == current_user.id,
+    ).first()
 
     if not document:
         raise HTTPException(
             status_code=404,
             detail="Document not found.",
+        )
+
+    if document.is_locked:
+        raise HTTPException(
+            status_code=403,
+            detail="This document is locked. Please upgrade your plan to access it.",
         )
 
     content = download_file_from_storage(safe_name, document)
@@ -688,13 +748,25 @@ def get_document_text(
 def search_document(
     request: SearchRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     safe_name = Path(request.filename).name
 
-    if not get_document_by_filename(db, safe_name):
+    document = db.query(Document).filter(
+        Document.filename == safe_name,
+        Document.user_id == current_user.id,
+    ).first()
+
+    if not document:
         raise HTTPException(
             status_code=404,
             detail="Document not found.",
+        )
+
+    if document.is_locked:
+        raise HTTPException(
+            status_code=403,
+            detail="This document is locked. Please upgrade your plan.",
         )
 
     if not client:
@@ -704,18 +776,16 @@ def search_document(
         )
 
     try:
-        total_chunks = (
-            db.query(DocumentChunk)
-            .join(Document)
-            .filter(Document.filename == safe_name)
-            .count()
-        )
+        total_chunks = db.query(DocumentChunk).filter(
+            DocumentChunk.document_id == document.id
+        ).count()
 
         results = retrieve_relevant_chunks(
             db,
             safe_name,
             request.question,
             request.top_k,
+            current_user.id,
         )
 
         return {
@@ -730,17 +800,17 @@ def search_document(
 
     except Exception as error:
         raise HTTPException(
-            
             status_code=502,
             detail=f"Search failed: {str(error)}",
         )
 
 
-# Semantic Search - All PDFs
+# Semantic Search - All Unlocked PDFs
 @app.post("/search/multi")
 def search_all_documents(
     request: MultiSearchRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     if not client:
         raise HTTPException(
@@ -749,18 +819,27 @@ def search_all_documents(
         )
 
     try:
-        total_chunks = db.query(DocumentChunk).count()
+        total_chunks = (
+            db.query(DocumentChunk)
+            .join(Document)
+            .filter(
+                Document.user_id == current_user.id,
+                Document.is_locked.is_(False),
+            )
+            .count()
+        )
 
         if total_chunks == 0:
             raise HTTPException(
                 status_code=404,
-                detail="No document chunks found. Upload PDFs first.",
+                detail="No unlocked document chunks found. Upload PDFs first.",
             )
 
         results = retrieve_chunks_from_all_documents(
             db,
             request.question,
             request.top_k,
+            current_user.id,
         )
 
         return {
@@ -784,13 +863,25 @@ def search_all_documents(
 def chat_with_document(
     request: ChatRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     safe_name = Path(request.filename).name
 
-    if not get_document_by_filename(db, safe_name):
+    document = db.query(Document).filter(
+        Document.filename == safe_name,
+        Document.user_id == current_user.id,
+    ).first()
+
+    if not document:
         raise HTTPException(
             status_code=404,
             detail="Document not found.",
+        )
+
+    if document.is_locked:
+        raise HTTPException(
+            status_code=403,
+            detail="This document is locked. Please upgrade your plan.",
         )
 
     if not client:
@@ -805,6 +896,7 @@ def chat_with_document(
             safe_name,
             request.question,
             request.top_k,
+            current_user.id,
         )
 
         if not relevant_chunks:
@@ -876,11 +968,12 @@ Current Question:
         )
 
 
-# RAG Chat - All PDFs
+# RAG Chat - All Unlocked PDFs
 @app.post("/chat/multi")
 def chat_with_all_documents(
     request: MultiChatRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     if not client:
         raise HTTPException(
@@ -889,18 +982,22 @@ def chat_with_all_documents(
         )
 
     try:
-        total_documents = db.query(Document).count()
+        total_documents = db.query(Document).filter(
+            Document.user_id == current_user.id,
+            Document.is_locked.is_(False),
+        ).count()
 
         if total_documents == 0:
             raise HTTPException(
                 status_code=404,
-                detail="No documents found. Upload PDFs first.",
+                detail="No unlocked documents found. Upload PDFs first.",
             )
 
         relevant_chunks = retrieve_chunks_from_all_documents(
             db,
             request.question,
             request.top_k,
+            current_user.id,
         )
 
         if not relevant_chunks:
@@ -978,15 +1075,7 @@ Provide a helpful answer with document and chunk references.
         )
 
 
-
-
-from pydantic import BaseModel, Field
-from fastapi import Depends
-from sqlalchemy.orm import Session
-from sqlalchemy import desc
-import uuid
-
-
+# Support Request Models
 class CreateTicketRequest(BaseModel):
     subject: str = Field(min_length=3, max_length=200)
     description: str = Field(min_length=10, max_length=5000)
@@ -1002,14 +1091,14 @@ class AdminReplyRequest(BaseModel):
 def create_ticket(
     data: CreateTicketRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     ticket = SupportTicket(
         ticket_id=f"FZ-{uuid.uuid4().hex[:8].upper()}",
         user_id=current_user.id,
         subject=data.subject.strip(),
         description=data.description.strip(),
-        status="Open"
+        status="Open",
     )
 
     db.add(ticket)
@@ -1024,8 +1113,8 @@ def create_ticket(
             "description": ticket.description,
             "status": ticket.status,
             "admin_reply": ticket.admin_reply,
-            "created_at": ticket.created_at
-        }
+            "created_at": ticket.created_at,
+        },
     }
 
 
@@ -1033,43 +1122,52 @@ def create_ticket(
 @app.get("/support/tickets")
 def get_my_tickets(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
-    tickets = db.query(SupportTicket).filter(
-        SupportTicket.user_id == current_user.id
-    ).order_by(desc(SupportTicket.created_at)).all()
+    tickets = (
+        db.query(SupportTicket)
+        .filter(SupportTicket.user_id == current_user.id)
+        .order_by(desc(SupportTicket.created_at))
+        .all()
+    )
 
     return {"tickets": tickets}
 
 
-# GET SINGLE TICKET
+# GET SINGLE SUPPORT TICKET
 @app.get("/support/tickets/{ticket_id}")
 def get_ticket(
     ticket_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     ticket = db.query(SupportTicket).filter(
         SupportTicket.ticket_id == ticket_id,
-        SupportTicket.user_id == current_user.id
+        SupportTicket.user_id == current_user.id,
     ).first()
 
     if not ticket:
-        raise HTTPException(status_code=404, detail="Ticket not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Ticket not found.",
+        )
 
     return {"ticket": ticket}
 
 
-# ADMIN: GET ALL TICKETS
+# ADMIN: GET ALL SUPPORT TICKETS
 @app.get("/admin/support/tickets")
 def admin_get_tickets(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
-    admin_email = os.getenv("ADMIN_EMAIL", "").lower()
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
-    if not admin_email or current_user.email.lower() != admin_email:
-        raise HTTPException(status_code=403, detail="Admin access required.")
+    if not admin_email or current_user.email.strip().lower() != admin_email:
+        raise HTTPException(
+            status_code=403,
+            detail="Admin access required.",
+        )
 
     tickets = db.query(SupportTicket).order_by(
         desc(SupportTicket.created_at)
@@ -1078,28 +1176,37 @@ def admin_get_tickets(
     return {"tickets": tickets}
 
 
-# ADMIN: REPLY TO TICKET
+# ADMIN: REPLY TO SUPPORT TICKET
 @app.put("/admin/support/tickets/{ticket_id}/reply")
 def admin_reply_ticket(
     ticket_id: str,
     data: AdminReplyRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
-    admin_email = os.getenv("ADMIN_EMAIL", "").lower()
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
-    if not admin_email or current_user.email.lower() != admin_email:
-        raise HTTPException(status_code=403, detail="Admin access required.")
+    if not admin_email or current_user.email.strip().lower() != admin_email:
+        raise HTTPException(
+            status_code=403,
+            detail="Admin access required.",
+        )
 
     if data.status not in ["Open", "In Progress", "Resolved"]:
-        raise HTTPException(status_code=400, detail="Invalid ticket status.")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid ticket status.",
+        )
 
     ticket = db.query(SupportTicket).filter(
         SupportTicket.ticket_id == ticket_id
     ).first()
 
     if not ticket:
-        raise HTTPException(status_code=404, detail="Ticket not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Ticket not found.",
+        )
 
     ticket.admin_reply = data.reply.strip()
     ticket.status = data.status
@@ -1109,5 +1216,5 @@ def admin_reply_ticket(
 
     return {
         "message": "Reply sent successfully.",
-        "ticket": ticket
+        "ticket": ticket,
     }

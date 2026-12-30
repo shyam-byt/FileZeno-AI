@@ -36,6 +36,27 @@ class User(Base):
     aadhaar_encrypted = Column(Text, nullable=True)
     pan_encrypted = Column(Text, nullable=True)
 
+    # Subscription fields
+    subscription_plan = Column(
+        String(20),
+        nullable=False,
+        default="free"
+    )
+
+    trial_used = Column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
+
+    trial_started_at = Column(DateTime(timezone=True), nullable=True)
+    trial_ends_at = Column(DateTime(timezone=True), nullable=True)
+
+    subscription_expires_at = Column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
     created_at = Column(DateTime, server_default=func.now())
 
 
@@ -55,18 +76,29 @@ class PasswordResetOTP(Base):
     attempts = Column(Integer, default=0, nullable=False)
     is_used = Column(Boolean, default=False, nullable=False)
 
-    created_at = Column(
-        DateTime,
-        server_default=func.now()
-    )
+    created_at = Column(DateTime, server_default=func.now())
 
 
 class Document(Base):
     __tablename__ = "documents"
 
     id = Column(Integer, primary_key=True, index=True)
+
     filename = Column(String(255), unique=True, nullable=False)
     file_path = Column(Text, nullable=False)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    is_locked = Column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
+
     uploaded_at = Column(DateTime, server_default=func.now())
 
 

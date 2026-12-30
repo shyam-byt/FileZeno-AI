@@ -32,6 +32,11 @@ function Sidebar({ language }: SidebarProps) {
       icon: "⌕",
     },
     {
+      path: "/subscription",
+      label: isHindi ? "सब्सक्रिप्शन" : "Subscription",
+      icon: "♛",
+    },
+    {
       path: "/support",
       label: isHindi ? "सहायता और समर्थन" : "Help & Support",
       icon: "💬",

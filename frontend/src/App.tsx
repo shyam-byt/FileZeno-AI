@@ -18,6 +18,7 @@ import Documents from "./pages/Documents";
 import AIAssistant from "./pages/AIAssistant";
 import SmartSearch from "./pages/SmartSearch";
 import Settings from "./pages/Settings";
+import Subscription from "./pages/Subscription";
 
 import AuthPage from "./AuthPage";
 import ProfilePage from "./ProfilePage";
@@ -768,6 +769,10 @@ function App() {
               />
             }
           />
+          <Route
+  path="/subscription"
+  element={<Subscription language={language} />}
+/>
        <Route
   path="/support"
   element={
@@ -839,7 +844,17 @@ function App() {
           <span className="mobile-nav-icon">⌕</span>
           <span>{language === "hi" ? "खोज" : "Search"}</span>
         </NavLink>
+        <NavLink
+  to="/subscription"
+  className={({ isActive }) =>
+    isActive ? "mobile-nav-item active" : "mobile-nav-item"
+  }
+>
+  <span className="mobile-nav-icon">♛</span>
+  <span>{language === "hi" ? "प्लान" : "Plans"}</span>
+</NavLink>
 
+          
         <NavLink
           to="/support"
           className={({ isActive }) =>
