@@ -1,13 +1,41 @@
 
 import { NavLink } from "react-router-dom";
 
-function Sidebar() {
+type Language = "en" | "hi";
+
+type SidebarProps = {
+  language: Language;
+};
+
+function Sidebar({ language }: SidebarProps) {
+  const isHindi = language === "hi";
+
   const navigationItems = [
-    { path: "/home", label: "Home", icon: "⌂" },
-    { path: "/documents", label: "My Documents", icon: "▤" },
-    { path: "/assistant", label: "AI Assistant", icon: "✦" },
-    { path: "/search", label: "Smart Search", icon: "⌕" },
-    { path: "/support", label: "Help & Support", icon: "💬" },
+    {
+      path: "/home",
+      label: isHindi ? "होम" : "Home",
+      icon: "⌂",
+    },
+    {
+      path: "/documents",
+      label: isHindi ? "मेरे दस्तावेज़" : "My Documents",
+      icon: "▤",
+    },
+    {
+      path: "/assistant",
+      label: isHindi ? "AI सहायक" : "AI Assistant",
+      icon: "✦",
+    },
+    {
+      path: "/search",
+      label: isHindi ? "स्मार्ट खोज" : "Smart Search",
+      icon: "⌕",
+    },
+    {
+      path: "/support",
+      label: isHindi ? "सहायता और समर्थन" : "Help & Support",
+      icon: "💬",
+    },
   ];
 
   return (
@@ -22,7 +50,9 @@ function Sidebar() {
       </div>
 
       <div className="sidebar-section">
-        <p className="sidebar-section-title">WORKSPACE</p>
+        <p className="sidebar-section-title">
+          {isHindi ? "कार्यस्थान" : "WORKSPACE"}
+        </p>
 
         <nav className="sidebar-nav">
           {navigationItems.map((item) => (
@@ -48,7 +78,7 @@ function Sidebar() {
           }
         >
           <span className="nav-icon">⚙</span>
-          <span>Settings</span>
+          <span>{isHindi ? "सेटिंग्स" : "Settings"}</span>
         </NavLink>
       </div>
     </aside>

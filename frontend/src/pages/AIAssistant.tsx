@@ -18,6 +18,7 @@ type Document = {
 };
 
 type AIAssistantProps = {
+  language: "en" | "hi";
   documents: Document[];
   selectedDocument: string;
   messages: ChatMessage[];
@@ -31,6 +32,7 @@ type AIAssistantProps = {
 };
 
 function AIAssistant({
+  language,
   documents,
   selectedDocument,
   messages,
@@ -41,7 +43,26 @@ function AIAssistant({
   onSend,
   onClear,
 }: AIAssistantProps) {
+  const isHindi = language === "hi";
   const isAllDocuments = selectedDocument === "__all__";
+
+  const t = {
+    chooseDocument: isHindi ? "दस्तावेज़ चुनें" : "Choose a document",
+    allDocuments: isHindi ? "सभी दस्तावेज़" : "All Documents",
+    selectDocument: isHindi ? "दस्तावेज़ चुनें" : "Select document",
+    clearChat: isHindi ? "चैट साफ़ करें" : "Clear Chat",
+    welcome: isHindi ? "आज मैं आपकी कैसे मदद कर सकता हूँ?" : "How can I help you today?",
+    selectFirst: isHindi ? "चैट शुरू करने के लिए ऊपर दस्तावेज़ चुनें।" : "Select a document above to start chatting.",
+    askAll: isHindi ? "अपने सभी अपलोड किए गए दस्तावेज़ों के बारे में कुछ भी पूछें।" : "Ask anything about all your uploaded documents.",
+    askSelected: isHindi ? "अपने चुने हुए दस्तावेज़ के बारे में कुछ भी पूछें।" : "Ask anything about your selected document.",
+    you: isHindi ? "आप" : "You",
+    thinking: isHindi ? "सोच रहा है..." : "AI is thinking...",
+    selectFirstPlaceholder: isHindi ? "पहले कोई दस्तावेज़ चुनें..." : "Select a document first...",
+    askAnything: isHindi ? "कुछ भी पूछें..." : "Ask anything...",
+    send: isHindi ? "मैसेज भेजें ↑" : "Send Message ↑",
+    sending: isHindi ? "सोच रहा है..." : "Thinking...",
+    keyboardHint: isHindi ? "भेजने के लिए Enter दबाएं · नई लाइन के लिए Shift + Enter" : "Enter to send · Shift + Enter for a new line",
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -61,20 +82,18 @@ function AIAssistant({
   return (
     <div className="assistant-page">
       <section className="assistant-panel">
-
-        {/* Top Bar */}
         <div className="assistant-topbar">
           <div className="assistant-document-select">
             <select
               value={selectedDocument}
               onChange={(event) => onDocumentChange(event.target.value)}
               className="form-select assistant-select"
-              aria-label="Select document"
+              aria-label={t.selectDocument}
             >
-              <option value="">Choose a document</option>
+              <option value="">{t.chooseDocument}</option>
 
               {documents.length > 0 && (
-                <option value="__all__">All Documents</option>
+                <option value="__all__">{t.allDocuments}</option>
               )}
 
               {documents.map((doc) => (
@@ -90,22 +109,21 @@ function AIAssistant({
             className="clear-button assistant-clear-button"
             onClick={onClear}
           >
-            Clear Chat
+            {t.clearChat}
           </button>
         </div>
 
-        {/* Chat Messages */}
         <div className="chat-messages assistant-chat-messages">
           {messages.length === 0 && (
             <div className="chat-empty assistant-empty">
               <div className="empty-icon">✦</div>
-              <p>How can I help you today?</p>
+              <p>{t.welcome}</p>
               <span>
                 {!selectedDocument
-                  ? "Select a document above to start chatting."
+                  ? t.selectFirst
                   : isAllDocuments
-                    ? "Ask anything about all your uploaded documents."
-                    : "Ask anything about your selected document."}
+                    ? t.askAll
+                    : t.askSelected}
               </span>
             </div>
           )}
@@ -118,7 +136,7 @@ function AIAssistant({
               }`}
             >
               <p className="chat-sender">
-                {chat.role === "user" ? "You" : "FileZeno AI"}
+                {chat.role === "user" ? t.you : "FileZeno AI"}
               </p>
 
               <div className="chat-message-content">
@@ -130,12 +148,11 @@ function AIAssistant({
           {loading && (
             <div className="chat-bubble chat-assistant chat-thinking">
               <p className="chat-sender">FileZeno AI</p>
-              AI is thinking...
+              {t.thinking}
             </div>
           )}
         </div>
 
-        {/* Message Input */}
         <div className="assistant-input-area">
           <textarea
             value={question}
@@ -143,8 +160,8 @@ function AIAssistant({
             onKeyDown={handleKeyDown}
             placeholder={
               !selectedDocument
-                ? "Select a document first..."
-                : "Ask anything..."
+                ? t.selectFirstPlaceholder
+                : t.askAnything
             }
             rows={2}
             className="text-area chat-input assistant-chat-input"
@@ -162,11 +179,11 @@ function AIAssistant({
             }
             className="primary-button send-button assistant-send-button"
           >
-            {loading ? "Thinking..." : "Send Message ↑"}
+            {loading ? t.sending : t.send}
           </button>
 
           <p className="assistant-input-hint">
-            Enter to send · Shift + Enter for a new line
+            {t.keyboardHint}
           </p>
         </div>
       </section>

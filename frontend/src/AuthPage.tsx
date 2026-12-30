@@ -9,6 +9,7 @@ type AuthUser = {
 
 type AuthPageProps = {
   onLogin: (token: string, user: AuthUser) => void;
+   language: "en" | "hi";
 };
 
 type GoogleCredentialResponse = {
@@ -138,7 +139,8 @@ function AuthLogo() {
   );
 }
 
-function AuthPage({ onLogin }: AuthPageProps) {
+function AuthPage({ onLogin, language }: AuthPageProps) {
+  const isHindi = language === "hi";
   const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
   const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
@@ -153,6 +155,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [resetToken, setResetToken] = useState("");
 
@@ -160,39 +163,38 @@ function AuthPage({ onLogin }: AuthPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  const onboardingPages = [
-    {
-      tagline: <>Your Documents,<br />Smarter with AI</>,
-      title: "Welcome to FileZeno AI!",
-      description: <>Store, organize and get details<br />of your documents with AI.</>,
-      features: [
-        { icon: "🔒", text: <>Keep Your<br />Documents Safe</> },
-        { icon: "⚡", text: <>Get Instant<br />Details</> },
-        { icon: "✦", text: <>Smarter<br />Insights</> },
-      ],
-    },
-    {
-      tagline: <>Your Personal<br />AI Assistant</>,
-      title: "Meet Your AI Assistant",
-      description: <>Ask questions about your PDFs<br />and get instant answers.</>,
-      features: [
-        { icon: "✦", text: <>Ask Your<br />Documents</> },
-        { icon: "⚡", text: <>Instant<br />Answers</> },
-        { icon: "⌕", text: <>Smart<br />Search</> },
-      ],
-    },
-    {
-      tagline: <>Everything in<br />One Digital Locker</>,
-      title: "Your Digital Document Hub",
-      description: <>Manage, access and organize<br />your important documents.</>,
-      features: [
-        { icon: "📁", text: <>Easy<br />Organization</> },
-        { icon: "🔐", text: <>Private &<br />Secure</> },
-        { icon: "📱", text: <>Access<br />Anywhere</> },
-      ],
-    },
-  ];
+const onboardingPages = [
+  {
+    tagline: isHindi ? <>आपके दस्तावेज़,<br />AI के साथ और बेहतर</> : <>Your Documents,<br />Smarter with AI</>,
+    title: isHindi ? "FileZeno AI में आपका स्वागत है!" : "Welcome to FileZeno AI!",
+    description: isHindi ? <>अपने दस्तावेज़ सुरक्षित रखें और AI से<br />उनकी जानकारी प्राप्त करें।</> : <>Store, organize and get details<br />of your documents with AI.</>,
+    features: [
+      { icon: "🔒", text: isHindi ? <>अपने दस्तावेज़<br />सुरक्षित रखें</> : <>Keep Your<br />Documents Safe</> },
+      { icon: "⚡", text: isHindi ? <>तुरंत जानकारी<br />प्राप्त करें</> : <>Get Instant<br />Details</> },
+      { icon: "✦", text: isHindi ? <>बेहतर<br />जानकारी</> : <>Smarter<br />Insights</> },
+    ],
+  },
+  {
+    tagline: isHindi ? <>आपका व्यक्तिगत<br />AI सहायक</> : <>Your Personal<br />AI Assistant</>,
+    title: isHindi ? "अपने AI सहायक से मिलें" : "Meet Your AI Assistant",
+    description: isHindi ? <>अपने PDF के बारे में सवाल पूछें<br />और तुरंत जवाब पाएं।</> : <>Ask questions about your PDFs<br />and get instant answers.</>,
+    features: [
+      { icon: "✦", text: isHindi ? <>अपने दस्तावेज़ों<br />से सवाल पूछें</> : <>Ask Your<br />Documents</> },
+      { icon: "⚡", text: isHindi ? <>तुरंत<br />जवाब पाएं</> : <>Instant<br />Answers</> },
+      { icon: "⌕", text: isHindi ? <>स्मार्ट<br />खोज</> : <>Smart<br />Search</> },
+    ],
+  },
+  {
+    tagline: isHindi ? <>एक ही डिजिटल लॉकर<br />में सब कुछ</> : <>Everything in<br />One Digital Locker</>,
+    title: isHindi ? "आपका डिजिटल दस्तावेज़ केंद्र" : "Your Digital Document Hub",
+    description: isHindi ? <>अपने महत्वपूर्ण दस्तावेज़ों को<br />आसानी से व्यवस्थित करें।</> : <>Manage, access and organize<br />your important documents.</>,
+    features: [
+      { icon: "📁", text: isHindi ? <>आसान<br />व्यवस्था</> : <>Easy<br />Organization</> },
+      { icon: "🔐", text: isHindi ? <>निजी और<br />सुरक्षित</> : <>Private &<br />Secure</> },
+      { icon: "📱", text: isHindi ? <>कहीं भी<br />एक्सेस करें</> : <>Access<br />Anywhere</> },
+    ],
+  },
+];
 
   const currentPage = onboardingPages[onboardingStep];
 
@@ -349,7 +351,14 @@ function AuthPage({ onLogin }: AuthPageProps) {
       setError("Please enter your full name.");
       return;
     }
-
+if (isSignup && password !== confirmPassword) {
+  setError(
+    isHindi
+      ? "दोनों पासवर्ड एक जैसे होने चाहिए।"
+      : "Passwords do not match."
+  );
+  return;
+}
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
@@ -400,136 +409,183 @@ function AuthPage({ onLogin }: AuthPageProps) {
       setLoading(false);
     }
   };
+// Send OTP
+const handleForgotPassword = async (
+  event: FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
+  setError("");
+  setSuccess("");
+  setLoading(true);
 
-  // Send OTP
-  const handleForgotPassword = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
-    setLoading(true);
+  try {
+    const response = await fetch(`${API_URL}/auth/forgot-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: email.trim(),
+      }),
+    });
 
-    try {
-      const response = await fetch(`${API_URL}/auth/forgot-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-        }),
-      });
+    const data = await response.json();
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Unable to send OTP.");
-      }
-
-      setAuthMode("verify");
-      setSuccess(data.message || "If this account exists, an OTP will be sent.");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to send OTP."
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+          (isHindi ? "OTP नहीं भेजा जा सका।" : "Unable to send OTP.")
       );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Verify OTP
-  const handleVerifyOTP = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
-
-    if (!/^\d{6}$/.test(otp)) {
-      setError("Please enter a valid 6-digit OTP.");
-      return;
     }
 
-    setLoading(true);
+    setAuthMode("verify");
+    setSuccess(
+      isHindi
+        ? "यदि यह अकाउंट मौजूद है, तो OTP भेज दिया जाएगा।"
+        : data.message || "If this account exists, an OTP will be sent."
+    );
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : isHindi
+          ? "OTP नहीं भेजा जा सका।"
+          : "Unable to send OTP."
+    );
+  } finally {
+    setLoading(false);
+  }
+};// Verify OTP
+const handleVerifyOTP = async (
+  event: FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
+  setError("");
+  setSuccess("");
 
-    try {
-      const response = await fetch(`${API_URL}/auth/verify-reset-otp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          otp,
-        }),
-      });
+  if (!/^\d{6}$/.test(otp)) {
+    setError(
+      isHindi
+        ? "कृपया 6 अंकों का सही OTP दर्ज करें।"
+        : "Please enter a valid 6-digit OTP."
+    );
+    return;
+  }
 
-      const data = await response.json();
+  setLoading(true);
 
-      if (!response.ok) {
-        throw new Error(data.detail || "OTP verification failed.");
-      }
+  try {
+    const response = await fetch(`${API_URL}/auth/verify-reset-otp`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: email.trim(),
+        otp,
+      }),
+    });
 
-      setResetToken(data.reset_token);
-      setAuthMode("reset");
-      setSuccess("OTP verified successfully.");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "OTP verification failed."
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+          (isHindi ? "OTP सत्यापन विफल रहा।" : "OTP verification failed.")
       );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Reset Password
-  const handleResetPassword = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
-
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
-      return;
     }
 
-    setLoading(true);
+    setResetToken(data.reset_token);
+    setAuthMode("reset");
+    setSuccess(
+      isHindi
+        ? "OTP सफलतापूर्वक सत्यापित हो गया।"
+        : "OTP verified successfully."
+    );
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : isHindi
+          ? "OTP सत्यापन विफल रहा।"
+          : "OTP verification failed."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+ // Reset Password
+const handleResetPassword = async (
+  event: FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
+  setError("");
+  setSuccess("");
 
-    try {
-      const response = await fetch(`${API_URL}/auth/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          reset_token: resetToken,
-          new_password: password,
-        }),
-      });
+  if (password.length < 8) {
+    setError(
+      isHindi
+        ? "पासवर्ड में कम से कम 8 अक्षर होने चाहिए।"
+        : "Password must contain at least 8 characters."
+    );
+    return;
+  }
 
-      const data = await response.json();
+  if (password !== confirmPassword) {
+    setError(
+      isHindi
+        ? "दोनों पासवर्ड एक जैसे होने चाहिए।"
+        : "Passwords do not match."
+    );
+    return;
+  }
 
-      if (!response.ok) {
-        throw new Error(data.detail || "Password reset failed.");
-      }
+  setLoading(true);
 
-      setPassword("");
-      setOtp("");
-      setResetToken("");
-      setAuthMode("login");
-      setSuccess("Password reset successfully. Please login.");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Password reset failed."
+  try {
+    const response = await fetch(`${API_URL}/auth/reset-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        reset_token: resetToken,
+        new_password: password,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+          (isHindi ? "पासवर्ड रीसेट नहीं हो सका।" : "Password reset failed.")
       );
-    } finally {
-      setLoading(false);
     }
-  };
 
+    setPassword("");
+    setConfirmPassword("");
+    setOtp("");
+    setResetToken("");
+    setAuthMode("login");
+
+    setSuccess(
+      isHindi
+        ? "पासवर्ड सफलतापूर्वक रीसेट हो गया। कृपया लॉगिन करें।"
+        : "Password reset successfully. Please login."
+    );
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : isHindi
+          ? "पासवर्ड रीसेट नहीं हो सका।"
+          : "Password reset failed."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
   if (screen === "splash") {
     return (
       <div className="splash-page">
@@ -544,7 +600,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
             FileZeno<span>-AI</span>
           </h1>
           <p className="splash-tagline">
-            Your Documents. One Intelligent Space.
+            {isHindi ? "आपके दस्तावेज़। एक स्मार्ट डिजिटल जगह।" : "Your Documents. One Intelligent Space."}
           </p>
           <div className="splash-loader">
             <span />
@@ -552,11 +608,11 @@ function AuthPage({ onLogin }: AuthPageProps) {
             <span />
           </div>
           <p className="splash-loading-text">
-            Preparing your workspace...
+            {isHindi ? "आपका वर्कस्पेस तैयार हो रहा है..." : "Preparing your workspace..."}
           </p>
         </div>
 
-        <div className="splash-footer">Secure · Smart · Simple</div>
+        <div className="splash-footer">{isHindi ? "सुरक्षित · स्मार्ट · आसान" : "Secure · Smart · Simple"}</div>
       </div>
     );
   }
@@ -572,7 +628,7 @@ function AuthPage({ onLogin }: AuthPageProps) {
           className="onboarding-skip"
           onClick={openLogin}
         >
-          Skip <span>›</span>
+          {isHindi ? "छोड़ें" : "Skip"} <span>›</span>
         </button>
 
         <div className="onboarding-brand-icon">
@@ -636,337 +692,370 @@ function AuthPage({ onLogin }: AuthPageProps) {
       </div>
     );
   }
+const isLoginScreen = authMode === "login";
 
-  const isLoginScreen = authMode === "login";
-  const isForgotScreen = authMode === "forgot";
-  const isVerifyScreen = authMode === "verify";
-  const isResetScreen = authMode === "reset";
+const authText = {
+  welcome: isHindi ? "वापसी पर स्वागत है!" : "Welcome Back!",
+  createAccount: isHindi ? "खाता बनाएं!" : "Create Account!",
+  forgotPassword: isHindi ? "पासवर्ड भूल गए?" : "Forgot Password?",
+  verifyOTP: isHindi ? "OTP सत्यापित करें" : "Verify OTP",
+  newPassword: isHindi ? "नया पासवर्ड बनाएं" : "Create New Password",
+  login: isHindi ? "लॉगिन" : "Login",
+  signup: isHindi ? "साइन अप" : "Sign Up",
+  fullName: isHindi ? "पूरा नाम" : "Full Name",
+  email: isHindi ? "ईमेल पता" : "Email Address",
+  password: isHindi ? "पासवर्ड" : "Password",
+  forgot: isHindi ? "पासवर्ड भूल गए?" : "Forgot Password?",
+  wait: isHindi ? "कृपया प्रतीक्षा करें..." : "Please wait...",
+  noAccount: isHindi ? "खाता नहीं है?" : "Don't have an account?",
+  haveAccount: isHindi ? "पहले से खाता है?" : "Already have an account?",
+  sendOTP: isHindi ? "OTP भेजें" : "Send OTP",
+  sendingOTP: isHindi ? "OTP भेजा जा रहा है..." : "Sending OTP...",
+  create: isHindi ? "खाता बनाएं" : "Create Account",
+  showPassword: isHindi ? "पासवर्ड दिखाएं" : "Show password",
+  hidePassword: isHindi ? "पासवर्ड छिपाएं" : "Hide password",
+  goBack: isHindi ? "वापस जाएं" : "Go back",
+};
 
-  return (
-    <div className="new-auth-page">
-      <div className="new-auth-decoration new-auth-decoration-top" />
-      <div className="new-auth-decoration new-auth-decoration-bottom" />
-      <div className="new-auth-circle new-auth-circle-one" />
-      <div className="new-auth-circle new-auth-circle-two" />
+const isForgotScreen = authMode === "forgot";
+const isVerifyScreen = authMode === "verify";
+const isResetScreen = authMode === "reset";
 
-      <button
-        type="button"
-        className="new-auth-back"
-        onClick={() => {
-          if (authMode !== "login") {
-            setAuthMode("login");
-            setError("");
-            setSuccess("");
-          } else {
-            setScreen("onboarding");
-          }
-        }}
-        aria-label="Go back"
-      >
-        ‹
-      </button>
+return (
+  <div className="new-auth-page">
+    <div className="new-auth-decoration new-auth-decoration-top" />
+    <div className="new-auth-decoration new-auth-decoration-bottom" />
+    <div className="new-auth-circle new-auth-circle-one" />
+    <div className="new-auth-circle new-auth-circle-two" />
 
-      <div className="new-auth-content">
-        <AuthLogo />
+    <button
+      type="button"
+      className="new-auth-back"
+      onClick={() => {
+        if (authMode !== "login") {
+          setAuthMode("login");
+          setError("");
+          setSuccess("");
+        } else {
+          setScreen("onboarding");
+        }
+      }}
+      aria-label={authText.goBack}
+    >
+      ‹
+    </button>
 
-        <div className="new-auth-heading">
-          <h2>
-            {isSignup
-              ? "Create Account!"
-              : isForgotScreen
-                ? "Forgot Password?"
-                : isVerifyScreen
-                  ? "Verify OTP"
-                  : isResetScreen
-                    ? "Create New Password"
-                    : "Welcome Back!"}
-          </h2>
+    <div className="new-auth-content">
+      <AuthLogo />
 
-          <p>
-            {isSignup
-              ? "Create your FileZeno account"
-              : isForgotScreen
-                ? "Enter your registered email address"
-                : isVerifyScreen
-                  ? `Enter the 6-digit OTP sent to ${email}`
-                  : isResetScreen
-                    ? "Choose a strong new password"
-                    : "Login to your account"}
-          </p>
-        </div>
+      <div className="new-auth-heading">
+        <h2>
+          {isSignup
+            ? authText.createAccount
+            : isForgotScreen
+              ? authText.forgotPassword
+              : isVerifyScreen
+                ? authText.verifyOTP
+                : isResetScreen
+                  ? authText.newPassword
+                  : authText.welcome}
+        </h2>
 
-        {(isLoginScreen || isSignup) && (
-          <form className="new-auth-form" onSubmit={handleSubmit}>
-            {isSignup && (
-              <div className="new-auth-input-wrap">
-                <span className="new-auth-field-icon">♙</span>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  placeholder="Full Name"
-                  autoComplete="name"
-                  required
-                  minLength={2}
-                  maxLength={150}
-                />
-              </div>
-            )}
+        <p>
+          {isSignup
+            ? (isHindi ? "अपना FileZeno अकाउंट बनाएं" : "Create your FileZeno account")
+            : isForgotScreen
+              ? (isHindi ? "अपना रजिस्टर्ड ईमेल पता दर्ज करें" : "Enter your registered email address")
+              : isVerifyScreen
+                ? (isHindi ? `${email} पर भेजा गया 6 अंकों का OTP दर्ज करें` : `Enter the 6-digit OTP sent to ${email}`)
+                : isResetScreen
+                  ? (isHindi ? "एक मजबूत नया पासवर्ड चुनें" : "Choose a strong new password")
+                  : (isHindi ? "अपने अकाउंट में लॉगिन करें" : "Login to your account")}
+        </p>
+      </div>
 
-            <div className="new-auth-input-wrap">
-              <span className="new-auth-field-icon">✉</span>
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Email Address"
-                autoComplete="email"
-                required
-              />
-            </div>
-
+      {(isLoginScreen || isSignup) && (
+        <form className="new-auth-form" onSubmit={handleSubmit}>
+          {isSignup && (
             <div className="new-auth-input-wrap">
               <span className="new-auth-field-icon">♙</span>
               <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Password"
-                autoComplete={isSignup ? "new-password" : "current-password"}
-                required
-                minLength={8}
-                maxLength={128}
-              />
-
-              <button
-                type="button"
-                className="new-auth-password-toggle"
-                onClick={() => setShowPassword((previous) => !previous)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? "◉" : "◎"}
-              </button>
-            </div>
-
-            {!isSignup && (
-              <button
-                type="button"
-                className="new-auth-forgot"
-                onClick={() => {
-                  setAuthMode("forgot");
-                  setError("");
-                  setSuccess("");
-                }}
-              >
-                Forgot Password?
-              </button>
-            )}
-
-            {error && (
-              <div className="new-auth-error" role="alert">
-                {error}
-              </div>
-            )}
-
-            {success && (
-              <div className="new-auth-success" role="status">
-                {success}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="new-auth-submit"
-              disabled={loading}
-            >
-              {loading
-                ? "Please wait..."
-                : isSignup
-                  ? "Create Account"
-                  : "Login"}
-            </button>
-          </form>
-        )}
-
-        {isForgotScreen && (
-          <form className="new-auth-form" onSubmit={handleForgotPassword}>
-            <div className="new-auth-input-wrap">
-              <span className="new-auth-field-icon">✉</span>
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Registered Email Address"
-                autoComplete="email"
-                required
-              />
-            </div>
-
-            {error && (
-              <div className="new-auth-error" role="alert">
-                {error}
-              </div>
-            )}
-
-            {success && (
-              <div className="new-auth-success" role="status">
-                {success}
-              </div>
-            )}
-
-            <button
-              className="new-auth-submit"
-              type="submit"
-              disabled={loading}
-            >
-              {loading ? "Sending OTP..." : "Send OTP"}
-            </button>
-          </form>
-        )}
-
-        {isVerifyScreen && (
-          <form className="new-auth-form" onSubmit={handleVerifyOTP}>
-            <div className="new-auth-input-wrap">
-              <span className="new-auth-field-icon">⌑</span>
-              <input
                 type="text"
-                inputMode="numeric"
-                value={otp}
-                onChange={(event) =>
-                  setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
-                }
-                placeholder="Enter 6-digit OTP"
-                autoComplete="one-time-code"
-                maxLength={6}
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder={isHindi ? "पूरा नाम" : "Full Name"}
+                autoComplete="name"
                 required
+                minLength={2}
+                maxLength={150}
               />
             </div>
+          )}
 
-            {error && (
-              <div className="new-auth-error" role="alert">
-                {error}
-              </div>
-            )}
+          <div className="new-auth-input-wrap">
+            <span className="new-auth-field-icon">✉</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder={authText.email}
+              autoComplete="email"
+              required
+            />
+          </div>
 
-            {success && (
-              <div className="new-auth-success" role="status">
-                {success}
-              </div>
-            )}
+          <div className="new-auth-input-wrap">
+            <span className="new-auth-field-icon">♙</span>
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder={authText.password}
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              required
+              minLength={8}
+              maxLength={128}
+            />
 
             <button
-              className="new-auth-submit"
-              type="submit"
-              disabled={loading}
+              type="button"
+              className="new-auth-password-toggle"
+              onClick={() => setShowPassword((previous) => !previous)}
+              aria-label={showPassword ? authText.hidePassword : authText.showPassword}
             >
-              {loading ? "Verifying..." : "Verify OTP"}
+              {showPassword ? "◉" : "◎"}
             </button>
+          </div>
 
+          {!isSignup && (
             <button
               type="button"
               className="new-auth-forgot"
               onClick={() => {
                 setAuthMode("forgot");
-                setOtp("");
                 setError("");
                 setSuccess("");
               }}
             >
-              Request a new OTP
+              {authText.forgot}
             </button>
-          </form>
-        )}
+          )}
 
-        {isResetScreen && (
-          <form className="new-auth-form" onSubmit={handleResetPassword}>
-            <div className="new-auth-input-wrap">
-              <span className="new-auth-field-icon">♙</span>
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="New Password"
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={128}
-                required
-              />
-
-              <button
-                type="button"
-                className="new-auth-password-toggle"
-                onClick={() => setShowPassword((previous) => !previous)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? "◉" : "◎"}
-              </button>
+          {error && (
+            <div className="new-auth-error" role="alert">
+              {error}
             </div>
+          )}
 
-            {error && (
-              <div className="new-auth-error" role="alert">
-                {error}
-              </div>
-            )}
-
-            <button
-              className="new-auth-submit"
-              type="submit"
-              disabled={loading}
-            >
-              {loading ? "Updating..." : "Reset Password"}
-            </button>
-          </form>
-        )}
-
-        {isLoginScreen && !isSignup && (
-          <>
-            <div className="new-auth-divider">
-              <span />
-              <b>OR</b>
-              <span />
+          {success && (
+            <div className="new-auth-success" role="status">
+              {success}
             </div>
+          )}
 
-            <div className="new-auth-google" id="google-login-button" />
+          <button
+            type="submit"
+            className="new-auth-submit"
+            disabled={loading}
+          >
+            {loading
+              ? authText.wait
+              : isSignup
+                ? authText.create
+                : authText.login}
+          </button>
+        </form>
+      )}
 
-            {loading && (
-              <p className="new-auth-loading">Signing in...</p>
-            )}
-          </>
-        )}
-
-        {isLoginScreen && !isSignup && (
-          <div className="new-auth-switch">
-            <span>Don't have an account?</span>
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignup(true);
-                setError("");
-                setSuccess("");
-                setPassword("");
-              }}
-            >
-              Sign Up
-            </button>
+      {isForgotScreen && (
+        <form className="new-auth-form" onSubmit={handleForgotPassword}>
+          <div className="new-auth-input-wrap">
+            <span className="new-auth-field-icon">✉</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder={authText.email}
+              autoComplete="email"
+              required
+            />
           </div>
-        )}
 
-        {isSignup && (
-          <div className="new-auth-switch">
-            <span>Already have an account?</span>
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignup(false);
-                setError("");
-                setSuccess("");
-                setPassword("");
-              }}
-            >
-              Login
-            </button>
-          </div>
-        )}
+          {error && (
+            <div className="new-auth-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="new-auth-success" role="status">
+              {success}
+            </div>
+          )}
+
+          <button
+            className="new-auth-submit"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? authText.sendingOTP : authText.sendOTP}
+          </button>
+        </form>
+      )}{isVerifyScreen && (
+  <form className="new-auth-form" onSubmit={handleVerifyOTP}>
+    <div className="new-auth-input-wrap">
+      <span className="new-auth-field-icon">⌑</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        value={otp}
+        onChange={(event) =>
+          setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+        }
+        placeholder={isHindi ? "6 अंकों का OTP दर्ज करें" : "Enter 6-digit OTP"}
+        autoComplete="one-time-code"
+        maxLength={6}
+        required
+      />
+    </div>
+
+    {error && (
+      <div className="new-auth-error" role="alert">
+        {error}
+      </div>
+    )}
+
+    {success && (
+      <div className="new-auth-success" role="status">
+        {success}
+      </div>
+    )}
+
+    <button className="new-auth-submit" type="submit" disabled={loading}>
+      {loading
+        ? (isHindi ? "सत्यापन हो रहा है..." : "Verifying...")
+        : authText.verifyOTP}
+    </button>
+
+    <button
+      type="button"
+      className="new-auth-forgot"
+      onClick={() => {
+        setAuthMode("forgot");
+        setOtp("");
+        setError("");
+        setSuccess("");
+      }}
+    >
+      {isHindi ? "नया OTP प्राप्त करें" : "Request a new OTP"}
+    </button>
+  </form>
+)}
+
+{isResetScreen && (
+  <form className="new-auth-form" onSubmit={handleResetPassword}>
+    <div className="new-auth-input-wrap">
+      <span className="new-auth-field-icon">♙</span>
+      <input
+        type={showPassword ? "text" : "password"}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        placeholder={isHindi ? "नया पासवर्ड" : "New Password"}
+        autoComplete="new-password"
+        minLength={8}
+        maxLength={128}
+        required
+      />
+      <button
+        type="button"
+        className="new-auth-password-toggle"
+        onClick={() => setShowPassword((previous) => !previous)}
+        aria-label={showPassword ? authText.hidePassword : authText.showPassword}
+      >
+        {showPassword ? "◉" : "◎"}
+      </button>
+    </div>
+
+    <div className="new-auth-input-wrap">
+      <span className="new-auth-field-icon">🔒</span>
+      <input
+        type="password"
+        value={confirmPassword}
+        onChange={(event) => setConfirmPassword(event.target.value)}
+        placeholder={isHindi ? "पासवर्ड की पुष्टि करें" : "Confirm Password"}
+        autoComplete="new-password"
+        required
+      />
+    </div>
+
+    {error && (
+      <div className="new-auth-error" role="alert">
+        {error}
+      </div>
+    )}
+
+    <button className="new-auth-submit" type="submit" disabled={loading}>
+      {loading
+        ? (isHindi ? "अपडेट हो रहा है..." : "Updating...")
+        : (isHindi ? "पासवर्ड रीसेट करें" : "Reset Password")}
+    </button>
+  </form>
+)}
+
+{isLoginScreen && !isSignup && (
+  <>
+    <div className="new-auth-divider">
+      <span />
+      <b>{isHindi ? "या" : "OR"}</b>
+      <span />
+    </div>
+
+    <div className="new-auth-google" id="google-login-button" />
+
+    {loading && (
+      <p className="new-auth-loading">
+        {isHindi ? "साइन इन हो रहा है..." : "Signing in..."}
+      </p>
+    )}
+  </>
+)}
+
+{isLoginScreen && !isSignup && (
+  <div className="new-auth-switch">
+    <span>{authText.noAccount}</span>
+    <button
+      type="button"
+      onClick={() => {
+        setIsSignup(true);
+        setError("");
+        setSuccess("");
+        setPassword("");
+        setConfirmPassword("");
+      }}
+    >
+      {authText.signup}
+    </button>
+  </div>
+)}
+
+{isSignup && (
+  <div className="new-auth-switch">
+    <span>{authText.haveAccount}</span>
+    <button
+      type="button"
+      onClick={() => {
+        setIsSignup(false);
+        setError("");
+        setSuccess("");
+        setPassword("");
+        setConfirmPassword("");
+      }}
+    >
+      {authText.login}
+    </button>
+  </div>
+)}
+        
 
         {(isForgotScreen || isVerifyScreen || isResetScreen) && (
           <div className="new-auth-switch">

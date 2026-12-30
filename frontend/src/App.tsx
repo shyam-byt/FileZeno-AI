@@ -51,7 +51,19 @@ type Source = {
 function App() {
   const navigate = useNavigate();
 
-  // Authentication
+  // Authentication 
+    // Language
+  type Language = "en" | "hi";
+
+  const [language, setLanguage] = useState<Language>(() => {
+    const savedLanguage = localStorage.getItem("app_language");
+    return savedLanguage === "hi" ? "hi" : "en";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("app_language", language);
+  }, [language]);
+
   const [token, setToken] = useState<string | null>(
     localStorage.getItem("access_token")
   );
@@ -642,7 +654,10 @@ function App() {
       <Routes>
         <Route
           path="/login"
-          element={<AuthPage onLogin={handleLogin} />}
+          element={
+          <AuthPage onLogin={handleLogin}
+          language={language}
+          />}
         />
 
         <Route
@@ -656,7 +671,7 @@ function App() {
   // Main application
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar language={language} />
 
       <main className="main-content">
         <Routes>
@@ -665,22 +680,25 @@ function App() {
             element={<Navigate to="/home" replace />}
           />
 
-          <Route
-            path="/home"
-            element={
-              <Home
-                userName={userName}
-                documentCount={documents.length}
-                documentsLoading={documentsLoading}
-                onNavigate={navigate}
-              />
-            }
-          />
+         <Route
+  path="/home"
+  element={
+    <Home
+      userName={userName}
+      documentCount={documents.length}
+      documentsLoading={documentsLoading}
+      onNavigate={navigate}
+      language={language}
+      onLanguageChange={setLanguage}
+    />
+  }
+/>
 
           <Route
             path="/documents"
             element={
               <Documents
+                language={language}
                 documents={documents}
                 loading={documentsLoading}
                 uploading={uploading}
@@ -707,6 +725,7 @@ function App() {
             path="/assistant"
             element={
               <AIAssistant
+                language={language}
                 documents={documents}
                 selectedDocument={selectedDocument}
                 messages={chatMessages}
@@ -725,6 +744,8 @@ function App() {
             path="/search"
             element={
               <SmartSearch
+              language={language}
+                
                 selectedDocument={selectedDocument}
                 searchQuestion={searchQuestion}
                 searchLoading={searchLoading}
@@ -740,6 +761,7 @@ function App() {
             path="/settings"
             element={
               <Settings
+              language={language}
                 userName={userName}
                 onLogout={handleLogout}
               />
@@ -749,6 +771,7 @@ function App() {
   path="/support"
   element={
     <Support
+    language={language}
       token={token}
       apiUrl={API_URL}
     />
@@ -758,6 +781,7 @@ function App() {
             path="/profile"
             element={
               <ProfilePage
+              language={language}
                 userName={userName}
                 token={token}
                 apiUrl={API_URL}
@@ -773,7 +797,6 @@ function App() {
           />
         </Routes>
       </main>
-
       {/* Mobile Bottom Navigation */}
       <nav className="mobile-bottom-nav">
         <NavLink
@@ -783,7 +806,7 @@ function App() {
           }
         >
           <span className="mobile-nav-icon">⌂</span>
-          <span>Home</span>
+          <span>{language === "hi" ? "होम" : "Home"}</span>
         </NavLink>
 
         <NavLink
@@ -793,7 +816,7 @@ function App() {
           }
         >
           <span className="mobile-nav-icon">▤</span>
-          <span>Documents</span>
+          <span>{language === "hi" ? "दस्तावेज़" : "Documents"}</span>
         </NavLink>
 
         <NavLink
@@ -803,7 +826,7 @@ function App() {
           }
         >
           <span className="mobile-nav-icon">✦</span>
-          <span>Assistant</span>
+          <span>{language === "hi" ? "सहायक" : "Assistant"}</span>
         </NavLink>
 
         <NavLink
@@ -813,17 +836,18 @@ function App() {
           }
         >
           <span className="mobile-nav-icon">⌕</span>
-          <span>Search</span>
+          <span>{language === "hi" ? "खोज" : "Search"}</span>
         </NavLink>
+
         <NavLink
-  to="/support"
-  className={({ isActive }) =>
-    isActive ? "mobile-nav-item active" : "mobile-nav-item"
-  }
->
-  <span className="mobile-nav-icon">💬</span>
-  <span>Support</span>
-</NavLink>
+          to="/support"
+          className={({ isActive }) =>
+            isActive ? "mobile-nav-item active" : "mobile-nav-item"
+          }
+        >
+          <span className="mobile-nav-icon">💬</span>
+          <span>{language === "hi" ? "सहायता" : "Support"}</span>
+        </NavLink>
 
         <NavLink
           to="/settings"
@@ -832,10 +856,10 @@ function App() {
           }
         >
           <span className="mobile-nav-icon">⚙</span>
-          <span>Settings</span>
+          <span>{language === "hi" ? "सेटिंग्स" : "Settings"}</span>
         </NavLink>
       </nav>
-    </div>
+      </div>
   );
 }
 

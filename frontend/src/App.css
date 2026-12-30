@@ -5074,4 +5074,32 @@ button:disabled {
     font-size: 16px;
   }
 }
+.home-language-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: #f3eaff;
+  border: 1px solid #e4d5ff;
+  border-radius: 12px;
+  position: relative;
+}
 
+.home-language-select {
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #7c3aed;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding-right: 15px;
+}
+
+.home-language-arrow {
+  position: absolute;
+  right: 10px;
+  color: #7c3aed;
+  pointer-events: none;
+}

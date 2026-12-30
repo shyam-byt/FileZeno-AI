@@ -21,6 +21,7 @@ type Document = {
 };
 
 type DocumentsProps = {
+  language: "en" | "hi";
   documents: Document[];
   loading: boolean;
   uploading: boolean;
@@ -84,6 +85,7 @@ function isImageFile(filename: string) {
 }
 
 function Documents({
+  language,
   documents,
   loading,
   uploading,
@@ -103,6 +105,50 @@ function Documents({
   pdfError,
   onClosePdf,
 }: DocumentsProps) {
+  const t = {
+    title: language === "hi" ? "दस्तावेज़ लाइब्रेरी" : "Document Library",
+    subtitle: language === "hi" ? "अपने सभी दस्तावेज़ एक जगह प्रबंधित करें" : "Manage all your documents in one place",
+    upload: language === "hi" ? "अपने दस्तावेज़ अपलोड करें" : "Upload your documents",
+    uploadInfo: language === "hi" ? "PDF, PNG और JPG फाइलें अपलोड करें।" : "Add PDF, PNG and JPG files to your personal library.",
+    uploading: language === "hi" ? "अपलोड हो रहा है..." : "Uploading...",
+    uploadButton: language === "hi" ? "+ दस्तावेज़ अपलोड करें" : "+ Upload Document",
+    myFiles: language === "hi" ? "मेरी फाइलें" : "My Files",
+    available: language === "hi" ? "दस्तावेज़ उपलब्ध हैं" : "documents available",
+    document: language === "hi" ? "दस्तावेज़" : "document",
+    documents: language === "hi" ? "दस्तावेज़" : "documents",
+    loading: language === "hi" ? "लोड हो रहा है..." : "Loading...",
+    loadingDocuments: language === "hi" ? "दस्तावेज़ लोड हो रहे हैं..." : "Loading documents...",
+    refresh: language === "hi" ? "↻ रिफ्रेश करें" : "↻ Refresh",
+    noDocuments: language === "hi" ? "अभी कोई दस्तावेज़ नहीं है" : "No documents yet",
+    firstDocument: language === "hi" ? "शुरू करने के लिए अपना पहला दस्तावेज़ अपलोड करें।" : "Upload your first document to get started.",
+    viewImage: language === "hi" ? "तस्वीर देखें" : "View Image",
+    viewPdf: language === "hi" ? "PDF देखें" : "View PDF",
+    delete: language === "hi" ? "हटाएं" : "Delete",
+    close: language === "hi" ? "✕ बंद करें" : "✕ Close",
+    print: language === "hi" ? "प्रिंट करें" : "Print",
+    download: language === "hi" ? "↓ डाउनलोड करें" : "↓ Download",
+    imageViewer: language === "hi" ? "तस्वीर व्यूअर" : "Image Viewer",
+    pdfViewer: language === "hi" ? "PDF व्यूअर" : "PDF Viewer",
+    opening: language === "hi" ? "दस्तावेज़ खुल रहा है..." : "Opening document...",
+    smartPreview: language === "hi" ? "स्मार्ट दस्तावेज़ प्रीव्यू" : "Smart Document Preview",
+    previewInfo: language === "hi" ? "महत्वपूर्ण जानकारी के साथ आसान रीडिंग" : "Easy reading with important insights",
+    chunks: language === "hi" ? "चंक्स" : "Chunks",
+    selectDocument: language === "hi" ? "कंटेंट देखने के लिए दस्तावेज़ चुनें।" : "Select a document to preview its content.",
+    imageInfo: language === "hi" ? "तस्वीर देखने के लिए तस्वीर देखें बटन का उपयोग करें।" : "Image preview is available using the View Image button.",
+    preparing: language === "hi" ? "दस्तावेज़ प्रीव्यू तैयार हो रहा है..." : "Preparing document preview...",
+    overview: language === "hi" ? "संक्षिप्त जानकारी" : "Quick Overview",
+    keyPoints: language === "hi" ? "मुख्य बिंदु" : "Key Points",
+    keywords: language === "hi" ? "महत्वपूर्ण कीवर्ड" : "Important Keywords",
+    noKeywords: language === "hi" ? "बार-बार दोहराए गए कीवर्ड नहीं मिले।" : "No frequently repeated keywords found.",
+    noText: language === "hi" ? "इस दस्तावेज़ में कोई टेक्स्ट उपलब्ध नहीं है।" : "No extracted text available for this document.",
+    unablePdf: language === "hi" ? "PDF लोड नहीं हो सकी।" : "Unable to load PDF.",
+    loadingPdf: language === "hi" ? "PDF लोड हो रही है..." : "Loading PDF...",
+    image: language === "hi" ? "तस्वीर" : "Image",
+    pdf: "PDF",
+    file: language === "hi" ? "फाइल" : "File",
+    confirmDelete: language === "hi" ? "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?" : "Are you sure you want to delete this document?",
+  };
+
   const [zoom, setZoom] = useState(100);
   const [numPages, setNumPages] = useState(0);
   const [pdfPageWidth, setPdfPageWidth] = useState(300);
@@ -110,29 +156,30 @@ function Documents({
   const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   const isCurrentImage = pdfFilename ? isImageFile(pdfFilename) : false;
-useEffect(() => {
-  console.log("Rendering PDF viewer:", {
-    pdfUrl,
-    numPages,
-    isCurrentImage,
-  });
-}, [pdfUrl, numPages, isCurrentImage]);
 
-useEffect(() => {
-  console.log("DOCUMENTS COMPONENT RENDER:", {
-    numPages,
-    pdfUrl,
-    pdfPageWidth,
-  });
-}, [numPages, pdfUrl, pdfPageWidth]);
+  useEffect(() => {
+    console.log("Rendering PDF viewer:", {
+      pdfUrl,
+      numPages,
+      isCurrentImage,
+    });
+  }, [pdfUrl, numPages, isCurrentImage]);
 
-useEffect(() => {
-  setZoom(100);
-}, [pdfUrl]);
+  useEffect(() => {
+    console.log("DOCUMENTS COMPONENT RENDER:", {
+      numPages,
+      pdfUrl,
+      pdfPageWidth,
+    });
+  }, [numPages, pdfUrl, pdfPageWidth]);
 
-useEffect(() => {
-  const container = pdfContainerRef.current;
-  if (!container) return;
+  useEffect(() => {
+    setZoom(100);
+  }, [pdfUrl]);
+
+  useEffect(() => {
+    const container = pdfContainerRef.current;
+    if (!container) return;
 
     const updateWidth = () => {
       setPdfPageWidth(Math.max(200, container.clientWidth - 20));
@@ -171,7 +218,7 @@ useEffect(() => {
 
   const handleDelete = (filename: string) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${filename}"?`
+      `${t.confirmDelete}\n"${filename}"`
     );
 
     if (confirmed) onDelete(filename);
@@ -217,10 +264,8 @@ useEffect(() => {
       <header className="documents-brand-header">
         <div className="documents-brand-icon">D</div>
         <div>
-          <h1>
-            Document <span>Library</span>
-          </h1>
-          <p>Manage all your documents in one place</p>
+          <h1>{t.title}</h1>
+          <p>{t.subtitle}</p>
         </div>
       </header>
 
@@ -228,8 +273,8 @@ useEffect(() => {
         <div className="upload-section-info">
           <div className="upload-section-icon">↑</div>
           <div>
-            <h3>Upload your documents</h3>
-            <p>Add PDF, PNG and JPG files to your personal library.</p>
+            <h3>{t.upload}</h3>
+            <p>{t.uploadInfo}</p>
           </div>
         </div>
 
@@ -238,7 +283,7 @@ useEffect(() => {
             uploading ? "uploading" : ""
           }`}
         >
-          <span>{uploading ? "Uploading..." : "+ Upload Document"}</span>
+          <span>{uploading ? t.uploading : t.uploadButton}</span>
           <input
             type="file"
             accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
@@ -252,10 +297,10 @@ useEffect(() => {
       <section className="panel document-library-panel">
         <div className="panel-header document-library-header">
           <div>
-            <h3>My Files</h3>
+            <h3>{t.myFiles}</h3>
             <p>
               {documents.length}{" "}
-              {documents.length === 1 ? "document" : "documents"} available
+              {documents.length === 1 ? t.document : t.documents} {t.available}
             </p>
           </div>
 
@@ -265,23 +310,23 @@ useEffect(() => {
             onClick={onRefresh}
             disabled={loading}
           >
-            {loading ? "Loading..." : "↻ Refresh"}
+            {loading ? t.loading : t.refresh}
           </button>
         </div>
 
         {loading ? (
-          <div className="loading-state">Loading documents...</div>
+          <div className="loading-state">{t.loadingDocuments}</div>
         ) : documents.length === 0 ? (
           <div className="empty-state">
             <div className="empty-icon">PDF</div>
-            <p>No documents yet</p>
-            <span>Upload your first document to get started.</span>
+            <p>{t.noDocuments}</p>
+            <span>{t.firstDocument}</span>
           </div>
         ) : (
           <div className="document-list">
             {documents.map((doc) => {
               const imageFile = isImageFile(doc.filename);
-              const fileLabel = imageFile ? "Image" : "PDF";
+              const fileLabel = imageFile ? t.image : t.pdf;
 
               return (
                 <div
@@ -300,7 +345,7 @@ useEffect(() => {
                     <div className="document-info">
                       <p title={doc.filename}>{doc.filename}</p>
                       <span>
-                        {fileLabel} Document
+                        {fileLabel} {t.file}
                         <span className="document-meta-dot"> · </span>
                         {formatSize(doc.size)}
                       </span>
@@ -313,16 +358,16 @@ useEffect(() => {
                       className="document-view-button"
                       onClick={() => handleViewFile(doc.filename)}
                     >
-                      {imageFile ? "View Image" : "View PDF"}
+                      {imageFile ? t.viewImage : t.viewPdf}
                     </button>
 
                     <button
                       type="button"
                       className="document-delete-button"
-                      title={`Delete ${doc.filename}`}
+                      title={`${t.delete} ${doc.filename}`}
                       onClick={() => handleDelete(doc.filename)}
                     >
-                      Delete
+                      {t.delete}
                     </button>
                   </div>
                 </div>
@@ -334,7 +379,7 @@ useEffect(() => {
 
       {pdfLoading && (
         <section className="panel">
-          <div className="loading-state">Opening document...</div>
+          <div className="loading-state">{t.opening}</div>
         </section>
       )}
 
@@ -348,7 +393,7 @@ useEffect(() => {
         <section className="panel pdf-viewer-panel">
           <div className="panel-header pdf-viewer-header">
             <div className="pdf-title">
-              <h3>{isCurrentImage ? "Image Viewer" : "PDF Viewer"}</h3>
+              <h3>{isCurrentImage ? t.imageViewer : t.pdfViewer}</h3>
               <p>{pdfFilename}</p>
             </div>
 
@@ -357,7 +402,7 @@ useEffect(() => {
               className="secondary-button"
               onClick={onClosePdf}
             >
-              ✕ Close
+              {t.close}
             </button>
           </div>
 
@@ -390,7 +435,7 @@ useEffect(() => {
                 className="secondary-button"
                 onClick={handlePrint}
               >
-                Print
+                {t.print}
               </button>
 
               <button
@@ -398,7 +443,7 @@ useEffect(() => {
                 className="primary-button"
                 onClick={handleDownload}
               >
-                ↓ Download
+                {t.download}
               </button>
             </div>
           </div>
@@ -432,66 +477,62 @@ useEffect(() => {
                 />
               </div>
             ) : (
+              <PdfDocument
+                file={pdfUrl}
+                onLoadSuccess={({ numPages }) => {
+                  console.log("PDF loaded successfully. Total pages:", numPages);
+                  console.log("Setting numPages:", numPages);
+                  setNumPages(numPages);
 
+                  console.log("STATE BEFORE:", numPages);
 
-         <PdfDocument
-  file={pdfUrl}
-  onLoadSuccess={({ numPages }) => {
-    console.log("PDF loaded successfully. Total pages:", numPages);
-    console.log("Setting numPages:", numPages);
-    setNumPages(numPages);
+                  setNumPages(numPages);
 
-  console.log("STATE BEFORE:", numPages);
+                  console.log("STATE UPDATE CALLED");
 
-setNumPages(numPages);
+                  setTimeout(() => {
+                    console.log("PDF STATE CHECK:", {
+                      numPages,
+                      pdfUrl,
+                      documentMounted: !!pdfContainerRef.current,
+                    });
+                  }, 500);
 
-console.log("STATE UPDATE CALLED");
-
-setTimeout(() => {
-  console.log("PDF STATE CHECK:", {
-    numPages,
-    pdfUrl,
-    documentMounted: !!pdfContainerRef.current,
-  });
-}, 500);
-
-    setNumPages(numPages);
-  }}
-  onLoadError={(error) => {
-    console.error("PDF loading error:", error);
-    console.error("Error name:", error.name);
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-  }}
-  loading={
-    <div className="loading-state">Loading PDF...</div>
-  }
-  error={
-    <div className="error-message">
-      Unable to load PDF.
-    </div>
-  }
-  className="pdf-document"
-
- > 
-
-  {Array.from({ length: numPages }, (_, index) => (
-    <Page
-      key={`page_${index + 1}`}
-      pageNumber={index + 1}
-      width={pdfPageWidth}
-      scale={zoom / 100}
-      renderTextLayer={false}
-      renderAnnotationLayer={false}
-      onRenderSuccess={() => {
-        console.log(`Page ${index + 1} rendered successfully`);
-      }}
-      onRenderError={(error) => {
-        console.error(`Page ${index + 1} render failed:`, error);
-      }}
-    />
-  ))}
-</PdfDocument>
+                  setNumPages(numPages);
+                }}
+                onLoadError={(error) => {
+                  console.error("PDF loading error:", error);
+                  console.error("Error name:", error.name);
+                  console.error("Error message:", error.message);
+                  console.error("Error stack:", error.stack);
+                }}
+                loading={
+                  <div className="loading-state">{t.loadingPdf}</div>
+                }
+                error={
+                  <div className="error-message">
+                    {t.unablePdf}
+                  </div>
+                }
+                className="pdf-document"
+              >
+                {Array.from({ length: numPages }, (_, index) => (
+                  <Page
+                    key={`page_${index + 1}`}
+                    pageNumber={index + 1}
+                    width={pdfPageWidth}
+                    scale={zoom / 100}
+                    renderTextLayer={false}
+                    renderAnnotationLayer={false}
+                    onRenderSuccess={() => {
+                      console.log(`Page ${index + 1} rendered successfully`);
+                    }}
+                    onRenderError={(error) => {
+                      console.error(`Page ${index + 1} render failed:`, error);
+                    }}
+                  />
+                ))}
+              </PdfDocument>
             )}
           </div>
         </section>
@@ -501,30 +542,30 @@ setTimeout(() => {
         <section className="panel smart-preview-panel">
           <div className="panel-header">
             <div>
-              <h3>Smart Document Preview</h3>
-              <p>Easy reading with important insights</p>
+              <h3>{t.smartPreview}</h3>
+              <p>{t.previewInfo}</p>
             </div>
 
             {previewText && (
-              <span className="chunk-badge">{chunkCount} Chunks</span>
+              <span className="chunk-badge">
+                {chunkCount} {t.chunks}
+              </span>
             )}
           </div>
 
           {!selectedDocument ? (
             <div className="empty-state preview-empty">
               <div className="empty-icon">PDF</div>
-              <span>Select a document to preview its content.</span>
+              <span>{t.selectDocument}</span>
             </div>
           ) : isImageFile(selectedDocument) ? (
             <div className="empty-state preview-empty">
               <div className="empty-icon">IMG</div>
-              <span>
-                Image preview is available using the View Image button.
-              </span>
+              <span>{t.imageInfo}</span>
             </div>
           ) : previewLoading ? (
             <div className="loading-state">
-              Preparing document preview...
+              {t.preparing}
             </div>
           ) : previewError ? (
             <div className="error-message">{previewError}</div>
@@ -538,7 +579,7 @@ setTimeout(() => {
               <div className="preview-section">
                 <div className="preview-section-heading">
                   <span className="preview-heading-icon">✦</span>
-                  <h4>Quick Overview</h4>
+                  <h4>{t.overview}</h4>
                 </div>
                 <p className="preview-overview-text">
                   {formatPreviewText(overview)}
@@ -548,7 +589,7 @@ setTimeout(() => {
               <div className="preview-section">
                 <div className="preview-section-heading">
                   <span className="preview-heading-icon">✓</span>
-                  <h4>Key Points</h4>
+                  <h4>{t.keyPoints}</h4>
                 </div>
 
                 {keyPoints.length > 0 ? (
@@ -572,7 +613,7 @@ setTimeout(() => {
               <div className="preview-section">
                 <div className="preview-section-heading">
                   <span className="preview-heading-icon">#</span>
-                  <h4>Important Keywords</h4>
+                  <h4>{t.keywords}</h4>
                 </div>
 
                 {keywords.length > 0 ? (
@@ -585,7 +626,7 @@ setTimeout(() => {
                   </div>
                 ) : (
                   <p className="preview-overview-text">
-                    No frequently repeated keywords found.
+                    {t.noKeywords}
                   </p>
                 )}
               </div>
@@ -593,7 +634,7 @@ setTimeout(() => {
           ) : (
             <div className="empty-state preview-empty">
               <div className="empty-icon">PDF</div>
-              <span>No extracted text available for this document.</span>
+              <span>{t.noText}</span>
             </div>
           )}
         </section>

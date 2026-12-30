@@ -1,9 +1,13 @@
 
+type Language = "en" | "hi";
+
 type HomeProps = {
   userName: string;
   documentCount: number;
   documentsLoading: boolean;
   onNavigate: (path: string) => void;
+  language: Language;
+  onLanguageChange: (language: Language) => void;
 };
 
 function Home({
@@ -11,43 +15,100 @@ function Home({
   documentCount,
   documentsLoading,
   onNavigate,
+  language,
+  onLanguageChange,
 }: HomeProps) {
+  const text = {
+    en: {
+      tagline: "Your Intelligent Document Workspace",
+      workspace: "YOUR WORKSPACE",
+      welcome: "Welcome back! Your documents, insights and AI assistant are all in one place.",
+      explore: "Explore Documents",
+      ask: "Ask AI",
+      total: "Total Documents",
+      files: "Your uploaded PDF files",
+      assistant: "AI Assistant",
+      active: "Active",
+      conversations: "AI-powered document conversations",
+      myDocuments: "My Documents",
+      collection: "View your PDF collection",
+      assistantTitle: "AI Assistant",
+      questions: "Ask questions about documents",
+      search: "Smart Search",
+      find: "Find information quickly",
+    },
+    hi: {
+      tagline: "आपका स्मार्ट डॉक्यूमेंट वर्कस्पेस",
+      workspace: "आपका वर्कस्पेस",
+      welcome: "वापसी पर आपका स्वागत है! आपके दस्तावेज़, जानकारी और AI असिस्टेंट एक ही जगह पर हैं।",
+      explore: "दस्तावेज़ देखें",
+      ask: "AI से पूछें",
+      total: "कुल दस्तावेज़",
+      files: "आपकी अपलोड की गई PDF फाइलें",
+      assistant: "AI असिस्टेंट",
+      active: "सक्रिय",
+      conversations: "AI आधारित दस्तावेज़ बातचीत",
+      myDocuments: "मेरे दस्तावेज़",
+      collection: "अपनी PDF फाइलें देखें",
+      assistantTitle: "AI असिस्टेंट",
+      questions: "दस्तावेज़ों के बारे में पूछें",
+      search: "स्मार्ट सर्च",
+      find: "जानकारी जल्दी खोजें",
+    },
+  }[language];
+
   return (
     <div className="home-page">
       <header className="home-brand-header">
         <div className="home-brand-icon">D</div>
-        <div>
+
+        <div className="home-brand-info">
           <h1>FileZeno <span>AI</span></h1>
-          <p>Your Intelligent Document Workspace</p>
+          <p>{text.tagline}</p>
+        </div>
+
+        <div className="home-language-wrapper">
+          <span>🌐</span>
+          <select
+            className="home-language-select"
+            value={language}
+            onChange={(e) =>
+              onLanguageChange(e.target.value as Language)
+            }
+            aria-label="Select language"
+          >
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+          </select>
+          <span className="home-language-arrow">⌄</span>
         </div>
       </header>
 
       <section className="home-hero-card">
         <div className="home-hero-content">
           <span className="home-hero-label">
-            YOUR WORKSPACE
+            {text.workspace}
           </span>
 
-          <h2>Hello, {userName} 👋</h2>
+          <h2>
+            {language === "en" ? "Hello" : "नमस्ते"}, {userName} 👋
+          </h2>
 
-          <p>
-            Welcome back! Your documents, insights and AI
-            assistant are all in one place.
-          </p>
+          <p>{text.welcome}</p>
 
           <div className="welcome-actions">
             <button
               className="primary-button"
               onClick={() => onNavigate("/documents")}
             >
-              Explore Documents
+              {text.explore}
             </button>
 
             <button
               className="secondary-button"
               onClick={() => onNavigate("/assistant")}
             >
-              ✦ Ask AI
+              ✦ {text.ask}
             </button>
           </div>
         </div>
@@ -60,21 +121,17 @@ function Home({
 
       <section className="stats-grid">
         <div className="stat-card">
-          <p className="stat-label">Total Documents</p>
+          <p className="stat-label">{text.total}</p>
           <h3 className="stat-value">
             {documentsLoading ? "..." : documentCount}
           </h3>
-          <p className="stat-description">
-            Your uploaded PDF files
-          </p>
+          <p className="stat-description">{text.files}</p>
         </div>
 
         <div className="stat-card">
-          <p className="stat-label">AI Assistant</p>
-          <h3 className="stat-value stat-active">Active</h3>
-          <p className="stat-description">
-            AI-powered document conversations
-          </p>
+          <p className="stat-label">{text.assistant}</p>
+          <h3 className="stat-value stat-active">{text.active}</h3>
+          <p className="stat-description">{text.conversations}</p>
         </div>
       </section>
 
@@ -85,8 +142,8 @@ function Home({
         >
           <span className="quick-action-icon">▤</span>
           <span>
-            <strong>My Documents</strong>
-            <small>View your PDF collection</small>
+            <strong>{text.myDocuments}</strong>
+            <small>{text.collection}</small>
           </span>
           <span className="document-arrow">›</span>
         </button>
@@ -97,8 +154,8 @@ function Home({
         >
           <span className="quick-action-icon">✦</span>
           <span>
-            <strong>AI Assistant</strong>
-            <small>Ask questions about documents</small>
+            <strong>{text.assistantTitle}</strong>
+            <small>{text.questions}</small>
           </span>
           <span className="document-arrow">›</span>
         </button>
@@ -109,8 +166,8 @@ function Home({
         >
           <span className="quick-action-icon">⌕</span>
           <span>
-            <strong>Smart Search</strong>
-            <small>Find information quickly</small>
+            <strong>{text.search}</strong>
+            <small>{text.find}</small>
           </span>
           <span className="document-arrow">›</span>
         </button>
