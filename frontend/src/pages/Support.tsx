@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
 
 type SupportProps = {
   token: string;
@@ -207,21 +206,8 @@ function Support({ token, apiUrl }: SupportProps) {
         <div className="support-icon">💬</div>
         <h2>WhatsApp Customer Support</h2>
         <p>
-          Scan the QR code or open WhatsApp to contact our support team.
+          Have an urgent question? Chat directly with our support team.
         </p>
-
-        <div className="support-qr-container">
-          <QRCodeSVG
-            value={whatsappUrl}
-            size={210}
-            level="H"
-            includeMargin={true}
-          />
-        </div>
-
-        <span className="support-qr-label">
-          Scan QR Code to Chat
-        </span>
 
         <a
           href={whatsappUrl}
